@@ -57,6 +57,8 @@ jobs:
       - name: Boot API 30 emulator and execute Compose UI acceptance tests
         timeout-minutes: 25
         shell: bash
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         run: |
           set -euo pipefail
           # Pin both Android tools to the same explicit AVD directory.
