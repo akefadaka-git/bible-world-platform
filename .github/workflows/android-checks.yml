@@ -55,6 +55,8 @@ jobs:
 
       - name: Execute Compose UI acceptance tests on Android emulator
         uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
@@ -66,6 +68,7 @@ jobs:
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
       - name: Upload debug APK, unit-test and emulator-test reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bible-world-m1-validation
@@ -75,5 +78,5 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/build/outputs/androidTest-results/connected/
             app/build/reports/androidTests/connected/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
