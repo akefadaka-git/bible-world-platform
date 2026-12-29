@@ -4,27 +4,28 @@
 
 - Native Android application module using Kotlin and Jetpack Compose.
 - Amharic-first onboarding with an Amharic/English UI switch.
-- Age-band selection and a parent/guardian notice gate for ages 4–12.
+- Age-band selection and a parent/guardian notice gate for ages under 18.
 - A lightweight five-destination shell: Home, Bible, Play, Groups and Profile.
 - Light/dark Material 3 palettes using the Android system's Ethiopic-capable sans-serif fallback.
 - Unit tests for onboarding rules and a Compose instrumentation smoke test.
-- Pull-request CI for unit tests, instrumentation-test compilation and a debug APK build.
+- Pull-request CI for repository validation, unit tests, instrumentation-test compilation and a debug APK build.
 
 ## Build baseline
 
-- Android Gradle Plugin: 9.6.0
-- Gradle: 9.9.3
-- Kotlin / Compose compiler plugin: 2.5.0
-- Compose BOM: 2026.12.00
+- Android Gradle Plugin: 9.5.0
+- Gradle: 9.7.0
+- Kotlin / Compose compiler plugin: 2.4.10
+- Compose BOM: 2026.09.00
 - JDK: 17
-- compileSdk / targetSdk: 37
+- Android SDK platform: 37.0 (API 37)
+- Android Build Tools: 36.0.0
 - minSdk: 26
 
-All dependencies and CI actions are free/open-source or publicly available. Versions are pinned; no dynamic dependency versions are used.
+The versions are pinned and selected within the published Android Gradle Plugin / Kotlin Gradle Plugin compatibility range. All dependencies and CI actions are free/open-source or publicly available; no paid service is required.
 
 ## Local build
 
-Install JDK 17, Android SDK platform 37, Build Tools 37.0.0 and Gradle 9.9.3, then run:
+Install JDK 17, Android SDK platform 37.0, Build Tools 36.0.0 and Gradle 9.7.0, then run:
 
 ```sh
 gradle --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
