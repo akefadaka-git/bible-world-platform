@@ -4,7 +4,7 @@
 
 - Native Android application module using Kotlin and Jetpack Compose.
 - Amharic-first onboarding with an Amharic/English UI switch.
-- Age-band selection and a parent/guardian notice gate for ages under 18.
+- Age-band selection with a parent/guardian notice gate for ages 4–17; the adult band begins at age 18.
 - A lightweight five-destination shell: Home, Bible, Play, Groups and Profile.
 - Light/dark Material 3 palettes using the Android system's Ethiopic-capable sans-serif fallback.
 - Unit tests for onboarding rules and a Compose instrumentation smoke test.
