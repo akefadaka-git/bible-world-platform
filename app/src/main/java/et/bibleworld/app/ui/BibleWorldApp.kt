@@ -528,7 +528,7 @@ private fun MetricCard(value: String, label: String, modifier: Modifier = Modifi
 
 @Composable
 private fun ActionRow(icon: String, title: String, description: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), onClick = onClick) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(icon, fontSize = 24.sp, color = ArnaGreen)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
@@ -542,7 +542,7 @@ private fun ActionRow(icon: String, title: String, description: String, onClick:
 
 @Composable
 private fun QuickCard(icon: String, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Card(modifier, shape = RoundedCornerShape(18.dp), onClick = onClick, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(icon, fontSize = 25.sp)
             Text(label, fontWeight = FontWeight.SemiBold)
