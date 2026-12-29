@@ -42,7 +42,7 @@ class OnboardingStateTest {
 
     @Test
     fun youngAdultDoesNotUseMinorGuardianGate() {
-        val state = OnboardingState(ageBand = AgeBand.AGE_19_25)
+        val state = OnboardingState(ageBand = AgeBand.AGE_18_25)
         assertTrue(state.canContinue)
     }
 }
