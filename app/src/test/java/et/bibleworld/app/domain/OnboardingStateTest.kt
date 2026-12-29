@@ -22,6 +22,19 @@ class OnboardingStateTest {
     }
 
     @Test
+    fun age17RequiresGuardianAcknowledgement() {
+        val state = OnboardingState(ageBand = AgeBand.AGE_16_17)
+        assertFalse(state.canContinue)
+        assertTrue(state.copy(guardianNoticeAcknowledged = true).canContinue)
+    }
+
+    @Test
+    fun age18DoesNotRequireGuardianAcknowledgement() {
+        val state = OnboardingState(ageBand = AgeBand.AGE_18_25)
+        assertTrue(state.canContinue)
+    }
+
+    @Test
     fun adultCanContinueWithoutGuardianAcknowledgement() {
         val state = OnboardingState(ageBand = AgeBand.AGE_26_PLUS)
         assertTrue(state.canContinue)
