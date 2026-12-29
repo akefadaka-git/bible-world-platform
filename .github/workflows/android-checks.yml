@@ -2,6 +2,7 @@ name: Android checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened]
     branches:
       - foundation/m0-engineering-baseline
     paths:
@@ -17,7 +18,7 @@ permissions:
 
 concurrency:
   group: android-checks-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   android:
