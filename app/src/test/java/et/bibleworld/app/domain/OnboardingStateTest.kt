@@ -13,8 +13,8 @@ class OnboardingStateTest {
     }
 
     @Test
-    fun childAgeBandRequiresGuardianNoticeAcknowledgement() {
-        val state = OnboardingState(ageBand = AgeBand.AGE_7_9)
+    fun minorAgeBandRequiresGuardianNoticeAcknowledgement() {
+        val state = OnboardingState(ageBand = AgeBand.AGE_13_15)
         assertFalse(state.canContinue)
 
         val acknowledged = state.copy(guardianNoticeAcknowledged = true)
@@ -28,8 +28,8 @@ class OnboardingStateTest {
     }
 
     @Test
-    fun teenAgeBandDoesNotUseChildGuardianGate() {
-        val state = OnboardingState(ageBand = AgeBand.AGE_13_15)
+    fun youngAdultDoesNotUseMinorGuardianGate() {
+        val state = OnboardingState(ageBand = AgeBand.AGE_19_25)
         assertTrue(state.canContinue)
     }
 }
