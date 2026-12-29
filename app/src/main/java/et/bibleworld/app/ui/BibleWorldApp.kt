@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.testTag
 import et.bibleworld.app.domain.AgeBand
 import et.bibleworld.app.domain.AppLanguage
 import et.bibleworld.app.domain.OnboardingState
@@ -316,7 +317,8 @@ private fun MainShell(
                                 selected = selectedDestination == destination,
                                 onClick = { onDestinationSelected(destination) },
                                 icon = { Text(destination.icon) },
-                                label = { Text(destination.label(am), maxLines = 1) }
+                                label = { Text(destination.label(am), maxLines = 1) },
+                                modifier = Modifier.testTag("primary-nav-${destination.name.lowercase()}")
                             )
                         }
                     }
@@ -571,6 +573,7 @@ private fun BrandMark(compact: Boolean = false, am: Boolean) {
         }
         Column(Modifier.padding(start = 10.dp)) {
             Text(if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
+                modifier = if (compact) Modifier.testTag("app-brand-name") else Modifier,
                 fontWeight = FontWeight.Bold, fontSize = if (compact) 15.sp else 17.sp)
             if (!compact) Text(if (am) "Bible World" else "የመጽሐፍ ቅዱስ ዓለም", style = MaterialTheme.typography.labelMedium)
         }
