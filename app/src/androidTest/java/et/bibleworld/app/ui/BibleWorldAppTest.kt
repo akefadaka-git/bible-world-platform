@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -48,7 +47,7 @@ class BibleWorldAppTest {
         composeRule.onNodeWithText("Parent or guardian guidance").assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertIsNotEnabled()
 
-        composeRule.onAllNodes(isToggleable()).onFirst().performClick()
+        composeRule.onNode(isToggleable()).performClick()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
         composeRule.onNodeWithText("Continue").performClick()
         composeRule.onNodeWithText("Learn, remember and grow").performScrollTo().assertIsDisplayed()
