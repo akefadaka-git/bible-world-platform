@@ -131,7 +131,7 @@ jobs:
           adb -s emulator-5554 shell settings put global window_animation_scale 0
           adb -s emulator-5554 shell settings put global transition_animation_scale 0
           adb -s emulator-5554 shell settings put global animator_duration_scale 0
-          gradle --no-daemon :app:connectedDebugAndroidTest
+          gradle --no-daemon --max-workers=1 :app:connectedDebugAndroidTest
 
       - name: Upload debug APK, unit-test and emulator-test reports
         if: always()
