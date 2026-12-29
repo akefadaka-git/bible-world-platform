@@ -1,12 +1,10 @@
 package et.bibleworld.app.ui
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import et.bibleworld.app.ui.theme.BibleWorldTheme
@@ -58,7 +56,7 @@ class BibleWorldAppTest {
 
         composeRule.onNodeWithText("English").performClick()
         composeRule.onNodeWithText("Ages 18–25 • Young adults").performClick()
-        composeRule.onNodeWithText("Parent or guardian guidance").assertDoesNotExist()
+        composeRule.onAllNodesWithText("Parent or guardian guidance").assertCountEquals(0)
         composeRule.onNodeWithText("Continue").assertIsEnabled()
         composeRule.onNodeWithText("Continue").performClick()
         composeRule.onNodeWithText("Learn, remember and grow").assertIsDisplayed()
