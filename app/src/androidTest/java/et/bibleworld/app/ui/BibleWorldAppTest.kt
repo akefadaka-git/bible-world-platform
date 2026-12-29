@@ -1,10 +1,9 @@
 package et.bibleworld.app.ui
 
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -59,7 +58,7 @@ class BibleWorldAppTest {
     fun age18DoesNotRequireGuardianAcknowledgement() {
         launchApp()
         continueAsAdult()
-        composeRule.onAllNodes(hasText("Parent or guardian guidance")).assertCountEquals(0)
+        composeRule.onNodeWithText("Parent or guardian guidance").assertDoesNotExist()
         composeRule.onNodeWithText("Learn, remember and grow").performScrollTo().assertIsDisplayed()
     }
 
