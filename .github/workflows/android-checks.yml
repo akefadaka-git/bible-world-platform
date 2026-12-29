@@ -59,10 +59,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Pin both Android tools to the same explicit AVD directory.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           sdkmanager "platforms;android-30" "system-images;android-30;google_apis;x86_64" "emulator"
           echo "no" | avdmanager create avd --force -n bible-world-api30 --package "system-images;android-30;google_apis;x86_64" --device "pixel_2"
+          avdmanager list avd
+          test -s "$ANDROID_AVD_HOME/bible-world-api30.ini"
+          test -d "$ANDROID_AVD_HOME/bible-world-api30.avd"
           test -x "$ANDROID_HOME/emulator/emulator"
-          "$ANDROID_HOME/emulator/emulator" -avd bible-world-api30 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off -memory 2048 -no-metrics > /tmp/bible-world-emulator.log 2>&1 &
+          ANDROID_AVD_HOME="$ANDROID_AVD_HOME" "$ANDROID_HOME/emulator/emulator" -avd bible-world-api30 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel off -memory 2048 -no-metrics > /tmp/bible-world-emulator.log 2>&1 &
           EMULATOR_PID=$!
           cleanup() {
             adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
