@@ -10,8 +10,8 @@ enum class AgeBand(val requiresGuardian: Boolean) {
     AGE_7_9(true),
     AGE_10_12(true),
     AGE_13_15(true),
-    AGE_16_18(true),
-    AGE_19_25(false),
+    AGE_16_17(true),
+    AGE_18_25(false),
     AGE_26_PLUS(false)
 }
 
