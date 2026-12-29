@@ -442,7 +442,7 @@ private fun AgeBand.label(am: Boolean): String = when (this) {
     AgeBand.AGE_7_9 -> if (am) "7–9 ዓመት • ወጣት ተማሪዎች" else "Ages 7–9 • Young learners"
     AgeBand.AGE_10_12 -> if (am) "10–12 ዓመት • የመጽሐፍ ቅዱስ አሳሾች" else "Ages 10–12 • Bible adventurers"
     AgeBand.AGE_13_15 -> if (am) "13–15 ዓመት • ታዳጊ ተመራማሪዎች" else "Ages 13–15 • Teen scholars"
-    AgeBand.AGE_16_18 -> if (am) "16–18 ዓመት • የላቁ ወጣቶች" else "Ages 16–18 • Advanced youth"
-    AgeBand.AGE_19_25 -> if (am) "19–25 ዓመት • ወጣት አዋቂዎች" else "Ages 19–25 • Young adults"
+    AgeBand.AGE_16_17 -> if (am) "16–17 ዓመት • የላቁ ወጣቶች" else "Ages 16–17 • Advanced youth"
+    AgeBand.AGE_18_25 -> if (am) "18–25 ዓመት • ወጣት አዋቂዎች" else "Ages 18–25 • Young adults"
     AgeBand.AGE_26_PLUS -> if (am) "26+ ዓመት • አዋቂዎች" else "Ages 26+ • Adults"
 }
