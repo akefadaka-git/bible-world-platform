@@ -22,7 +22,7 @@ concurrency:
 jobs:
   android:
     name: Validate, build and emulator-test Android foundation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Check out source
@@ -59,7 +59,9 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
+          emulator-boot-timeout: 600
           disable-animations: true
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
