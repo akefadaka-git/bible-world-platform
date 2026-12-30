@@ -1,6 +1,5 @@
 package et.bibleworld.app.ui
 
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -94,7 +93,7 @@ class BibleWorldAppTest {
         launchApp()
         continueAsAdult()
         composeRule.onNodeWithTag("open-drawer").performClick()
-        composeRule.onNodeWithTag("drawer-bible_studio").assertExists()
+        composeRule.onNodeWithTag("drawer-bible_studio").assertIsEnabled()
         composeRule.onNodeWithTag("drawer-music_studio").assertExists()
         composeRule.onNodeWithTag("drawer-privacy").assertExists()
     }
