@@ -1,12 +1,10 @@
 package et.bibleworld.app.ui
 
-import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -73,9 +71,10 @@ class BibleWorldAppTest {
     }
 
     private fun assertBothBrandMarksDisplayed() {
-        composeRule.onAllNodesWithTag("bible-world-logo")
-            .assertCountEquals(2)
-            .assertAll(isDisplayed())
+        val brandMarks = composeRule.onAllNodesWithTag("bible-world-logo")
+        brandMarks.assertCountEquals(2)
+        brandMarks.get(0).assertIsDisplayed()
+        brandMarks.get(1).assertIsDisplayed()
     }
 
     @Test
