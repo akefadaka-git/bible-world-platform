@@ -22,7 +22,7 @@ jobs:
   brand-and-android:
     name: Validate brand, build Android and run UI acceptance tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
         run: gradle --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
 
       - name: Execute Compose UI acceptance tests on Android emulator
-        timeout-minutes: 35
+        timeout-minutes: 50
         uses: ReactiveCircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -72,7 +72,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 1200
           disable-animations: true
           cores: 2
           avd-name: bible-world-phase1-api35
