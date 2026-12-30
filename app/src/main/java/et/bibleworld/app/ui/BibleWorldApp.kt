@@ -36,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -258,6 +259,8 @@ private fun MainShell(
     val ordered = destinationOrder.mapNotNull { name -> AppDestination.entries.firstOrNull { it.name == name } }
     val visible = ordered.filter { it.name in visibleDestinations }
     val bottomDestinations = visible.take(5)
+    val contentScrollState = rememberScrollState()
+    LaunchedEffect(selectedDestination) { contentScrollState.scrollTo(0) }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -339,7 +342,7 @@ private fun MainShell(
                     }
                 }
                 Column(
-                    Modifier.weight(1f).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
+                    Modifier.weight(1f).fillMaxSize().verticalScroll(contentScrollState).padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     when (selectedDestination) {
