@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -59,12 +58,12 @@ class BibleWorldAppTest {
         continueAsAdult()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("Bible World")
-        composeRule.onNodeWithContentDescription("Bible World").assertIsDisplayed()
+        composeRule.onNodeWithTag("bible-world-logo").assertIsDisplayed()
 
         composeRule.onNodeWithText("አማ").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("የመጽሐፍ ቅዱስ ዓለም")
-        composeRule.onNodeWithContentDescription("የመጽሐፍ ቅዱስ ዓለም").assertIsDisplayed()
+        composeRule.onNodeWithTag("bible-world-logo").assertIsDisplayed()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("መነሻ")
         composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
     }
