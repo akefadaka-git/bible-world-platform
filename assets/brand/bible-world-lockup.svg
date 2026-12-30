@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" role="img" aria-labelledby="title">
+  <title id="title">የመጽሐፍ ቅዱስ ዓለም — Bible World</title>
+  <g transform="translate(8 11)">
+    <rect x="0" y="0" width="128" height="128" rx="28" fill="#243B63"/>
+    <circle cx="64" cy="49" r="29" fill="none" stroke="#7CC8BE" stroke-width="5"/>
+    <path d="M64 12 69 23 81 28 69 33 64 45 59 33 47 28 59 23Z" fill="#E3AE4A"/>
+    <path d="M24 67c14-7 27-6 40 4 13-10 26-11 40-4v27c-14-7-27-6-40 4-13-10-26-11-40-4Z" fill="#FFF8EC"/>
+    <path d="M64 71v27" fill="none" stroke="#243B63" stroke-width="3" stroke-linecap="round"/>
+    <path d="M31 74c10-3 19-2 27 3M97 74c-10-3-19-2-27 3" fill="none" stroke="#B7C7E5" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="160" y="70" fill="#243B63" font-family="Noto Sans Ethiopic, Noto Sans, sans-serif" font-size="31" font-weight="700">የመጽሐፍ ቅዱስ ዓለም</text>
+  <text x="162" y="105" fill="#197D78" font-family="Noto Sans, sans-serif" font-size="22" font-weight="600" letter-spacing=".3">BIBLE WORLD</text>
+</svg>
