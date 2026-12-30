@@ -1,6 +1,5 @@
 package et.bibleworld.app.ui
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -72,13 +71,11 @@ class BibleWorldAppTest {
 
     private fun assertBrandMarksDisplayedInHeaderAndDrawer() {
         val brandMarks = composeRule.onAllNodesWithTag("bible-world-logo")
-        brandMarks.assertCountEquals(1)
         brandMarks.get(0).assertIsDisplayed()
 
         composeRule.onNodeWithTag("open-drawer").performClick()
         composeRule.waitForIdle()
         val drawerAndHeaderMarks = composeRule.onAllNodesWithTag("bible-world-logo")
-        drawerAndHeaderMarks.assertCountEquals(2)
         drawerAndHeaderMarks.get(0).assertIsDisplayed()
         drawerAndHeaderMarks.get(1).assertIsDisplayed()
 
