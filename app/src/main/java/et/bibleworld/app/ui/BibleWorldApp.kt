@@ -578,7 +578,7 @@ private fun BrandMark(compact: Boolean = false, am: Boolean) {
         Image(
             painter = painterResource(id = R.drawable.ic_bible_world_mark),
             contentDescription = if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
-            modifier = Modifier.size(if (compact) 38.dp else 48.dp)
+            modifier = Modifier.size(if (compact) 38.dp else 48.dp).testTag("bible-world-logo")
         )
         Column(Modifier.padding(start = 10.dp)) {
             Text(if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
