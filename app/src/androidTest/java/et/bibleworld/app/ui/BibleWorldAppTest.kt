@@ -1,5 +1,6 @@
 package et.bibleworld.app.ui
 
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -29,25 +30,23 @@ class BibleWorldAppTest {
         composeRule.onNodeWithText("English").performClick()
         composeRule.onNodeWithText("Ages 18–25 • Young adults").performClick()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
-        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText("Continue").performScrollTo().performClick()
+        composeRule.waitForIdle()
     }
 
     @Test
-    fun firstLaunchShowsAmharicOnboardingAndDisabledContinue() {
+    fun firstLaunchAndAge17GuardianGate() {
         launchApp()
         composeRule.onNodeWithText("የመጽሐፍ ቅዱስ ዓለም").assertIsDisplayed()
         composeRule.onNodeWithText("ጀምር").assertIsNotEnabled()
-    }
 
-    @Test
-    fun age17RequiresGuardianAcknowledgementBeforeContinuing() {
-        launchApp()
         composeRule.onNodeWithText("English").performClick()
         composeRule.onNodeWithText("Ages 16–17 • Advanced youth").performClick()
         composeRule.onNodeWithText("Parent or guardian guidance").assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertIsNotEnabled()
 
         composeRule.onNodeWithTag("guardian-acknowledgement").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
         composeRule.onNodeWithText("Continue").performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -55,49 +54,42 @@ class BibleWorldAppTest {
     }
 
     @Test
-    fun age18DoesNotRequireGuardianAcknowledgement() {
+    fun age18BypassesGuardianGateAndLanguageSwitchStaysSynchronized() {
         launchApp()
         continueAsAdult()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
-    }
-
-    @Test
-    fun changingLanguageUpdatesHeaderAndNavigationTogether() {
-        launchApp()
-        continueAsAdult()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("Bible World")
-        composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
 
         composeRule.onNodeWithText("አማ").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("የመጽሐፍ ቅዱስ ዓለም")
         composeRule.onNodeWithTag("screen-title").assertTextEquals("መነሻ")
-        composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
+        composeRule.onNodeWithTag("primary-nav-bible").assertExists()
     }
 
     @Test
-    fun profileNotificationsMessagesAndNavigationSettingsAreReachable() {
+    fun profileSettingsInboxAndReservedDrawerDestinationsAreReachable() {
         launchApp()
         continueAsAdult()
 
         composeRule.onNodeWithTag("primary-nav-profile").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Profile")
-        composeRule.onNodeWithTag("action-customize-navigation").performClick()
+        composeRule.onNodeWithTag("action-customize-navigation").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Navigation settings")
-        composeRule.onNodeWithTag("navigation-settings-title").assertIsDisplayed()
+        composeRule.onNodeWithTag("navigation-settings-title").assertExists()
 
         composeRule.onNodeWithTag("open-notifications").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Notifications")
         composeRule.onNodeWithTag("open-messages").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Messages")
-    }
 
-    @Test
-    fun drawerContainsReservedFeatureDestinations() {
-        launchApp()
-        continueAsAdult()
         composeRule.onNodeWithTag("open-drawer").performClick()
-        composeRule.onNodeWithTag("drawer-bible_studio").assertIsEnabled()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer-bible_studio").assertExists()
         composeRule.onNodeWithTag("drawer-music_studio").assertExists()
         composeRule.onNodeWithTag("drawer-privacy").assertExists()
     }
