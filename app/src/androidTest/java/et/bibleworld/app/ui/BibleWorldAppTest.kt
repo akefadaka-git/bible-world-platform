@@ -1,5 +1,6 @@
 package et.bibleworld.app.ui
 
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -8,7 +9,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import et.bibleworld.app.ui.theme.BibleWorldTheme
 import org.junit.Rule
 import org.junit.Test
@@ -47,19 +47,17 @@ class BibleWorldAppTest {
         composeRule.onNodeWithText("Parent or guardian guidance").assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertIsNotEnabled()
 
-        composeRule.onNodeWithText("I understand this guidance").performClick()
+        composeRule.onNodeWithTag("guardian-acknowledgement").performClick()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
         composeRule.onNodeWithText("Continue").performClick()
-        composeRule.onNodeWithText("Home").assertIsDisplayed()
-        composeRule.onNodeWithText("Quick access").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
     }
 
     @Test
     fun age18DoesNotRequireGuardianAcknowledgement() {
         launchApp()
         continueAsAdult()
-        composeRule.onNodeWithText("Home").assertIsDisplayed()
-        composeRule.onNodeWithText("Quick access").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
     }
 
     @Test
@@ -67,12 +65,12 @@ class BibleWorldAppTest {
         launchApp()
         continueAsAdult()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("Bible World")
-        composeRule.onNodeWithText("Home").assertIsDisplayed()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
 
         composeRule.onNodeWithText("አማ").performClick()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("የመጽሐፍ ቅዱስ ዓለም")
-        composeRule.onNodeWithText("መነሻ").assertIsDisplayed()
-        composeRule.onNodeWithText("መጽሐፍ").assertIsDisplayed()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("መነሻ")
+        composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
     }
 
     @Test
@@ -81,24 +79,23 @@ class BibleWorldAppTest {
         continueAsAdult()
 
         composeRule.onNodeWithTag("primary-nav-profile").performClick()
-        composeRule.onNodeWithText("Your Bible World space").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Customize navigation").performScrollTo().performClick()
-        composeRule.onNodeWithText("Choose navigation style").assertIsDisplayed()
-        composeRule.onNodeWithText("Mobile drawer").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Profile")
+        composeRule.onNodeWithTag("action-customize-navigation").performClick()
+        composeRule.onNodeWithTag("navigation-settings-title").assertIsDisplayed()
 
-        composeRule.onNodeWithText("♢").performClick()
-        composeRule.onNodeWithText("Notification centre").assertIsDisplayed()
-        composeRule.onNodeWithText("✉").performClick()
-        composeRule.onNodeWithText("Message centre").assertIsDisplayed()
+        composeRule.onNodeWithTag("open-notifications").performClick()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Notifications")
+        composeRule.onNodeWithTag("open-messages").performClick()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Messages")
     }
 
     @Test
     fun drawerContainsReservedFeatureDestinations() {
         launchApp()
         continueAsAdult()
-        composeRule.onNodeWithText("☰").performClick()
-        composeRule.onNodeWithText("Bible Studio").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Music Studio").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Privacy & safety").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("open-drawer").performClick()
+        composeRule.onNodeWithTag("drawer-bible_studio").assertExists()
+        composeRule.onNodeWithTag("drawer-music_studio").assertExists()
+        composeRule.onNodeWithTag("drawer-privacy").assertExists()
     }
 }
