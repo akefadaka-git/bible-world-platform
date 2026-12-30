@@ -48,7 +48,8 @@ class BibleWorldAppTest {
 
         composeRule.onNodeWithTag("guardian-acknowledgement").performClick()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
-        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText("Continue").performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
     }
 
@@ -80,6 +81,8 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("primary-nav-profile").performClick()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Profile")
         composeRule.onNodeWithTag("action-customize-navigation").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("screen-title").assertTextEquals("Navigation settings")
         composeRule.onNodeWithTag("navigation-settings-title").assertIsDisplayed()
 
         composeRule.onNodeWithTag("open-notifications").performClick()
