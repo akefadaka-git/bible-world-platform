@@ -8,21 +8,33 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 
 private val LightColors = lightColorScheme(
-    primary = ArnaGreen,
-    onPrimary = WarmPaper,
-    secondary = ArnaGold,
-    background = WarmPaper,
-    surface = WarmPaper,
-    onSurface = DeepInk
+    primary = WorldIndigo,
+    onPrimary = SurfaceWhite,
+    secondary = WorldTeal,
+    onSecondary = SurfaceWhite,
+    tertiary = WorldGold,
+    onTertiary = DeepInk,
+    background = WarmCanvas,
+    onBackground = DeepInk,
+    surface = SurfaceWhite,
+    onSurface = DeepInk,
+    surfaceVariant = Color(0xFFF0EBE2),
+    onSurfaceVariant = MutedInk
 )
 
 private val DarkColors = darkColorScheme(
-    primary = ArnaGreenLight,
-    onPrimary = ForestNight,
-    secondary = ArnaGold,
-    background = ForestNight,
-    surface = DeepInk,
-    onSurface = WarmPaper
+    primary = WorldIndigoLight,
+    onPrimary = NightBackground,
+    secondary = WorldTealLight,
+    onSecondary = NightBackground,
+    tertiary = WorldGold,
+    onTertiary = DeepInk,
+    background = NightBackground,
+    onBackground = Color(0xFFF7F2E8),
+    surface = NightSurface,
+    onSurface = Color(0xFFF7F2E8),
+    surfaceVariant = Color(0xFF29374D),
+    onSurfaceVariant = Color(0xFFC2CCDA)
 )
 
 @Composable
