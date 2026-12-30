@@ -1,0 +1,102 @@
+name: Phase 1 brand checks
+
+on:
+  push:
+    branches:
+      - feat/phase-1-brand-system
+    paths:
+      - "app/**"
+      - "assets/brand/**"
+      - "docs/design/**"
+      - "tools/validate_brand.py"
+      - ".github/workflows/phase-1-brand-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-1-brand-checks
+  cancel-in-progress: false
+
+jobs:
+  brand-and-android:
+    name: Validate brand, build Android and run UI acceptance tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate repository foundation and Bible World brand assets
+        run: |
+          mkdir -p reports/brand
+          python tools/validate_foundation.py
+          python tools/validate_brand.py | tee reports/brand/validation.txt
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android 17 SDK components
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Set up Gradle 9.7.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.7.0"
+
+      - name: Run unit tests, compile instrumentation tests and assemble debug APK
+        run: gradle --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
+
+      - name: Execute Compose UI acceptance tests on Android emulator
+        timeout-minutes: 35
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          ANDROID_AVD_HOME: /home/runner/.android/avd
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          emulator-boot-timeout: 900
+          disable-animations: true
+          cores: 2
+          avd-name: bible-world-phase1-api35
+          force-avd-creation: true
+          script: gradle --no-daemon --max-workers=1 :app:connectedDebugAndroidTest
+
+      - name: Record APK checksum
+        if: always()
+        run: |
+          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
+            sha256sum app/build/outputs/apk/debug/app-debug.apk | tee reports/brand/apk.sha256
+          fi
+
+      - name: Upload Phase 1 validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bible-world-phase1-validation
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
+            reports/brand/
+          if-no-files-found: warn
+          retention-days: 7
