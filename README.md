@@ -59,7 +59,8 @@ Directories will be populated incrementally; their presence does not imply that 
 
 The Android foundation is in `app/`. Build requirements and commands are documented in [M1 Android foundation](docs/android/m1-android-foundation.md). Product and engineering boundaries are documented in:
 
-1. [Bible World brand system](docs/design/brand-system.md)\n2. [Product requirements](docs/product/product-requirements.md)
+1. [Bible World brand system](docs/design/brand-system.md)
+2. [Product requirements](docs/product/product-requirements.md)
 3. [System architecture](docs/architecture/system-architecture.md)
 4. [Bible canon policy](docs/bible/canon-66-books.md)
 5. [Child protection baseline](docs/safety/child-protection.md)
@@ -79,6 +80,7 @@ The repository's MIT license applies to project code only where applicable. It d
 ## Current milestones
 
 - **M0 — Engineering foundation:** product boundaries, architecture decisions, safety and editorial policies, contribution rules, and lightweight automated validation.
-- **M1 — Android foundation:** Kotlin + Jetpack Compose shell, Amharic-first onboarding, age-band flow, basic navigation, theme and initial tests.\n- **Phase 1 — Brand system (in progress):** official bilingual identity, logo family, accessible color tokens, Android brand integration and validation.
+- **M1 — Android foundation:** Kotlin + Jetpack Compose shell, Amharic-first onboarding, age-band flow, basic navigation, theme and initial tests.
+- **Phase 1 — Brand system (in progress):** official bilingual identity, logo family, accessible color tokens, Android brand integration and validation.
 
 Neither milestone authorizes production deployment or collection of user data. M1 onboarding is a UI foundation only; it does not create accounts or establish legal parental consent.
