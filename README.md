@@ -48,7 +48,7 @@ These are proposed engineering choices. Versions, integration boundaries, build 
 - `game-engine/` — Godot projects and shared game resources (planned)
 - `content/` — structured, reviewed learning content
 - `audio/` — licensed or original audio assets and metadata
-- `assets/` — approved visual assets
+- `assets/` — approved visual assets, including the Bible World brand source files
 - `docs/` — product, architecture, safety, and editorial specifications
 - `infrastructure/` — local development and deployment configuration
 - `tools/` — validation and maintenance scripts
@@ -59,12 +59,12 @@ Directories will be populated incrementally; their presence does not imply that 
 
 The Android foundation is in `app/`. Build requirements and commands are documented in [M1 Android foundation](docs/android/m1-android-foundation.md). Product and engineering boundaries are documented in:
 
-1. [Product requirements](docs/product/product-requirements.md)
-2. [System architecture](docs/architecture/system-architecture.md)
-3. [Bible canon policy](docs/bible/canon-66-books.md)
-4. [Child protection baseline](docs/safety/child-protection.md)
-5. [Contributing guide](CONTRIBUTING.md)
-6. [Security policy](SECURITY.md)
+1. [Bible World brand system](docs/design/brand-system.md)\n2. [Product requirements](docs/product/product-requirements.md)
+3. [System architecture](docs/architecture/system-architecture.md)
+4. [Bible canon policy](docs/bible/canon-66-books.md)
+5. [Child protection baseline](docs/safety/child-protection.md)
+6. [Contributing guide](CONTRIBUTING.md)
+7. [Security policy](SECURITY.md)
 
 The backend, web administration, Godot game runtime, real account services, and production content pipeline are not yet implemented.
 
@@ -79,6 +79,6 @@ The repository's MIT license applies to project code only where applicable. It d
 ## Current milestones
 
 - **M0 — Engineering foundation:** product boundaries, architecture decisions, safety and editorial policies, contribution rules, and lightweight automated validation.
-- **M1 — Android foundation:** Kotlin + Jetpack Compose shell, Amharic-first onboarding, age-band flow, basic navigation, theme and initial tests.
+- **M1 — Android foundation:** Kotlin + Jetpack Compose shell, Amharic-first onboarding, age-band flow, basic navigation, theme and initial tests.\n- **Phase 1 — Brand system (in progress):** official bilingual identity, logo family, accessible color tokens, Android brand integration and validation.
 
 Neither milestone authorizes production deployment or collection of user data. M1 onboarding is a UI foundation only; it does not create accounts or establish legal parental consent.
