@@ -42,10 +42,10 @@ These are proposed engineering choices. Versions, integration boundaries, build 
 
 ## Repository map
 
-- `apps/android/` — Android application
-- `apps/admin-web/` — web administration portal
-- `backend/api/` — backend API
-- `game-engine/` — Godot projects and shared game resources
+- `app/` — native Android application
+- `apps/admin-web/` — web administration portal (planned)
+- `backend/api/` — backend API (planned)
+- `game-engine/` — Godot projects and shared game resources (planned)
 - `content/` — structured, reviewed learning content
 - `audio/` — licensed or original audio assets and metadata
 - `assets/` — approved visual assets
@@ -57,7 +57,7 @@ Directories will be populated incrementally; their presence does not imply that 
 
 ## Getting started
 
-At this foundation stage, the repository contains specifications and governance documents, not a runnable application. Start by reading:
+The Android foundation is in `app/`. Build requirements and commands are documented in [M1 Android foundation](docs/android/m1-android-foundation.md). Product and engineering boundaries are documented in:
 
 1. [Product requirements](docs/product/product-requirements.md)
 2. [System architecture](docs/architecture/system-architecture.md)
@@ -65,6 +65,8 @@ At this foundation stage, the repository contains specifications and governance 
 4. [Child protection baseline](docs/safety/child-protection.md)
 5. [Contributing guide](CONTRIBUTING.md)
 6. [Security policy](SECURITY.md)
+
+The backend, web administration, Godot game runtime, real account services, and production content pipeline are not yet implemented.
 
 ## Cost and hosting policy
 
@@ -74,6 +76,9 @@ Development must be possible with free and open-source tools. Local development 
 
 The repository's MIT license applies to project code only where applicable. It does **not** automatically license Bible translations, recordings, songs, photographs, illustrations, fonts, 3D models, or third-party materials. Every distributed asset must have recorded provenance and explicit reuse/distribution rights. Do not commit assets of uncertain licensing status.
 
-## Current milestone
+## Current milestones
 
-**M0 — Engineering foundation.** Establish product boundaries, architecture decisions, safety and editorial policies, contribution rules, and lightweight automated validation. No production deployment or user-data collection is authorized by this milestone.
+- **M0 — Engineering foundation:** product boundaries, architecture decisions, safety and editorial policies, contribution rules, and lightweight automated validation.
+- **M1 — Android foundation:** Kotlin + Jetpack Compose shell, Amharic-first onboarding, age-band flow, basic navigation, theme and initial tests.
+
+Neither milestone authorizes production deployment or collection of user data. M1 onboarding is a UI foundation only; it does not create accounts or establish legal parental consent.
