@@ -1,5 +1,6 @@
 package et.bibleworld.app.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,11 +50,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import et.bibleworld.app.R
 import et.bibleworld.app.domain.AgeBand
 import et.bibleworld.app.domain.AppLanguage
 import et.bibleworld.app.domain.OnboardingState
-import et.bibleworld.app.ui.theme.ArnaGold
-import et.bibleworld.app.ui.theme.ArnaGreen
+import et.bibleworld.app.ui.theme.WorldGold
+import et.bibleworld.app.ui.theme.WorldTeal
 import kotlinx.coroutines.launch
 
 private enum class NavigationMode { BOTTOM_BAR, DRAWER, SIDEBAR }
@@ -396,7 +399,7 @@ private fun HomeContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
 private fun ProfileContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(62.dp).background(ArnaGreen, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(62.dp).background(WorldTeal, CircleShape), contentAlignment = Alignment.Center) {
                 Text("ዓ", color = androidx.compose.ui.graphics.Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.padding(start = 14.dp)) {
@@ -423,7 +426,7 @@ private fun InboxContent(am: Boolean, notifications: Boolean) {
     val title = if (notifications) { if (am) "የማሳወቂያ ማዕከል" else "Notification centre" } else { if (am) "የመልዕክት ማዕከል" else "Message centre" }
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (notifications) "♢" else "✉", fontSize = 34.sp, color = ArnaGreen)
+            Text(if (notifications) "♢" else "✉", fontSize = 34.sp, color = WorldTeal)
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(if (notifications) {
                 if (am) "አሁን ምንም ማሳወቂያ የለም። የንባብ እቅድ፣ የቤተሰብ ቡድን እና የመተግበሪያ ዝመናዎች ማሳወቂያ እዚህ ይታያሉ።"
@@ -432,7 +435,7 @@ private fun InboxContent(am: Boolean, notifications: Boolean) {
                 if (am) "የግል መልዕክት አገልግሎት ገና አልነቃም። በልጆች መለያ ላይ ያልተገደበ የግል ውይይት አይኖርም።"
                 else "Messaging is not active yet. Unrestricted direct messaging will not be available on child accounts."
             })
-            Text(if (am) "M1 • የመሠረት ገጽ" else "M1 • Foundation placeholder", color = ArnaGold, style = MaterialTheme.typography.labelMedium)
+            Text(if (am) "M1 • የመሠረት ገጽ" else "M1 • Foundation placeholder", color = WorldGold, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -491,7 +494,7 @@ private fun NavigationSettingsContent(
                 Column(Modifier.weight(1f).padding(start = 6.dp)) {
                     Text(destination.label(am), fontWeight = FontWeight.SemiBold)
                     Text(if (destination.available) { if (am) "ዝግጁ" else "Available" } else { if (am) "በልማት ላይ" else "Coming soon" },
-                        style = MaterialTheme.typography.labelSmall, color = if (destination.available) ArnaGreen else ArnaGold)
+                        style = MaterialTheme.typography.labelSmall, color = if (destination.available) WorldTeal else WorldGold)
                 }
                 Button(onClick = {
                     if (index > 0) {
@@ -525,7 +528,7 @@ private fun AboutContent(am: Boolean) {
 private fun MetricCard(value: String, label: String, modifier: Modifier = Modifier) {
     Card(modifier, shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(16.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = ArnaGreen)
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = WorldTeal)
             Text(label, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -536,7 +539,7 @@ private fun ActionRow(icon: String, title: String, description: String, testTag:
     val rowModifier = Modifier.fillMaxWidth().then(if (testTag == null) Modifier else Modifier.testTag(testTag))
     Card(onClick = onClick, modifier = rowModifier, shape = RoundedCornerShape(16.dp)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, fontSize = 24.sp, color = ArnaGreen)
+            Text(icon, fontSize = 24.sp, color = WorldTeal)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, fontWeight = FontWeight.SemiBold)
                 Text(description, style = MaterialTheme.typography.bodySmall)
@@ -560,11 +563,11 @@ private fun QuickCard(icon: String, label: String, modifier: Modifier = Modifier
 private fun PlaceholderContent(title: String, description: String) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
         Column(Modifier.padding(20.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = ArnaGreen)
+            Text(title, fontWeight = FontWeight.Bold, color = WorldTeal)
             Spacer(Modifier.height(8.dp))
             Text(description)
             Spacer(Modifier.height(12.dp))
-            Text("M1 • Foundation", color = ArnaGold, style = MaterialTheme.typography.labelMedium)
+            Text("M1 • Foundation", color = WorldGold, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -572,9 +575,11 @@ private fun PlaceholderContent(title: String, description: String) {
 @Composable
 private fun BrandMark(compact: Boolean = false, am: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(if (compact) 38.dp else 48.dp).background(ArnaGreen, CircleShape), contentAlignment = Alignment.Center) {
-            Text("ዓ", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
-        }
+        Image(
+            painter = painterResource(id = R.drawable.ic_bible_world_mark),
+            contentDescription = if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
+            modifier = Modifier.size(if (compact) 38.dp else 48.dp)
+        )
         Column(Modifier.padding(start = 10.dp)) {
             Text(if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
                 modifier = if (compact) Modifier.testTag("app-brand-name") else Modifier,
