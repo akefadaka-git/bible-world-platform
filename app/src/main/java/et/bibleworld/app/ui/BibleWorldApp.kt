@@ -224,7 +224,7 @@ private fun OnboardingScreen(
                         else "A parent or guardian must supervise any child account setup. This is only an onboarding preview and does not collect consent.",
                         style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = guardianAcknowledged, onCheckedChange = onGuardianAcknowledgedChange)
+                        Checkbox(checked = guardianAcknowledged, onCheckedChange = onGuardianAcknowledgedChange, modifier = Modifier.testTag("guardian-acknowledgement"))
                         Text(if (am) "መመሪያውን ተረድቻለሁ" else "I understand this guidance")
                     }
                 }
@@ -278,7 +278,7 @@ private fun MainShell(
                                 scope.launch { drawerState.close() }
                             },
                             icon = { Text(destination.icon) },
-                            modifier = Modifier.padding(vertical = 2.dp)
+                            modifier = Modifier.padding(vertical = 2.dp).testTag("drawer-${destination.name.lowercase()}")
                         )
                     }
                 }
@@ -294,18 +294,18 @@ private fun MainShell(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(onClick = { scope.launch { drawerState.open() } }) { Text("☰") }
+                            Button(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.testTag("open-drawer")) { Text("☰") }
                             BrandMark(compact = true, am = am)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Button(onClick = { onDestinationSelected(AppDestination.NOTIFICATIONS) }) { Text("♢") }
-                            Button(onClick = { onDestinationSelected(AppDestination.MESSAGES) }) { Text("✉") }
+                            Button(onClick = { onDestinationSelected(AppDestination.NOTIFICATIONS) }, modifier = Modifier.testTag("open-notifications")) { Text("♢") }
+                            Button(onClick = { onDestinationSelected(AppDestination.MESSAGES) }, modifier = Modifier.testTag("open-messages")) { Text("✉") }
                             Button(onClick = { onLanguageChange(if (am) AppLanguage.ENGLISH else AppLanguage.AMHARIC) }) {
                                 Text(if (am) "EN" else "አማ")
                             }
                         }
                     }
-                    Text(selectedDestination.label(am), Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    Text(selectedDestination.label(am), Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("screen-title"),
                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 }
             },
@@ -409,9 +409,9 @@ private fun ProfileContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
     }
     Text(if (am) "የመገለጫ አስተዳደር" else "Profile & account", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     ActionRow("⚙", if (am) "ቅንብሮች" else "Settings", if (am) "ቋንቋ፣ ገጽታ እና ምርጫዎች" else "Language, appearance and preferences") { onNavigate(AppDestination.SETTINGS) }
-    ActionRow("♢", if (am) "ማሳወቂያዎች" else "Notifications", if (am) "የማሳወቂያ ማዕከል" else "Your notification centre") { onNavigate(AppDestination.NOTIFICATIONS) }
-    ActionRow("✉", if (am) "መልዕክቶች" else "Messages", if (am) "የግንኙነት ማዕከል" else "Your communication centre") { onNavigate(AppDestination.MESSAGES) }
-    ActionRow("☷", if (am) "አሰሳን አደራጅ" else "Customize navigation", if (am) "የታችኛው ትር፣ የጎን ምናሌ እና ቅደም ተከተል" else "Tabs, drawer, sidebar and destination order") { onNavigate(AppDestination.NAVIGATION_SETTINGS) }
+    ActionRow("♢", if (am) "ማሳወቂያዎች" else "Notifications", if (am) "የማሳወቂያ ማዕከል" else "Your notification centre", testTag = "action-notifications") { onNavigate(AppDestination.NOTIFICATIONS) }
+    ActionRow("✉", if (am) "መልዕክቶች" else "Messages", if (am) "የግንኙነት ማዕከል" else "Your communication centre", testTag = "action-messages") { onNavigate(AppDestination.MESSAGES) }
+    ActionRow("☷", if (am) "አሰሳን አደራጅ" else "Customize navigation", if (am) "የታችኛው ትር፣ የጎን ምናሌ እና ቅደም ተከተል" else "Tabs, drawer, sidebar and destination order", testTag = "action-customize-navigation") { onNavigate(AppDestination.NAVIGATION_SETTINGS) }
     ActionRow("⬡", if (am) "ግላዊነትና ደህንነት" else "Privacy & safety", if (am) "የቤተሰብ እና የልጆች ደህንነት" else "Family and child-safety controls") { onNavigate(AppDestination.PRIVACY) }
 }
 
@@ -469,7 +469,7 @@ private fun NavigationSettingsContent(
     onOrderChange: (List<String>) -> Unit,
     onVisibleChange: (List<String>) -> Unit
 ) {
-    Text(if (am) "የአሰሳ ቅርጽ" else "Choose navigation style", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(if (am) "የአሰሳ ቅርጽ" else "Choose navigation style", modifier = Modifier.testTag("navigation-settings-title"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     NavigationMode.entries.forEach { option ->
         Row(Modifier.fillMaxWidth().selectable(selected = mode == option, onClick = { onModeChange(option) }, role = Role.RadioButton).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = mode == option, onClick = null)
@@ -529,8 +529,9 @@ private fun MetricCard(value: String, label: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun ActionRow(icon: String, title: String, description: String, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+private fun ActionRow(icon: String, title: String, description: String, testTag: String? = null, onClick: () -> Unit) {
+    val rowModifier = Modifier.fillMaxWidth().then(if (testTag == null) Modifier else Modifier.testTag(testTag))
+    Card(onClick = onClick, modifier = rowModifier, shape = RoundedCornerShape(16.dp)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(icon, fontSize = 24.sp, color = ArnaGreen)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
