@@ -60,21 +60,30 @@ class BibleWorldAppTest {
         continueAsAdult()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("Bible World")
-        assertBothBrandMarksDisplayed()
+        assertBrandMarksDisplayedInHeaderAndDrawer()
 
         composeRule.onNodeWithText("አማ").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("የመጽሐፍ ቅዱስ ዓለም")
-        assertBothBrandMarksDisplayed()
+        assertBrandMarksDisplayedInHeaderAndDrawer()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("መነሻ")
         composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
     }
 
-    private fun assertBothBrandMarksDisplayed() {
+    private fun assertBrandMarksDisplayedInHeaderAndDrawer() {
         val brandMarks = composeRule.onAllNodesWithTag("bible-world-logo")
-        brandMarks.assertCountEquals(2)
+        brandMarks.assertCountEquals(1)
         brandMarks.get(0).assertIsDisplayed()
-        brandMarks.get(1).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("open-drawer").performClick()
+        composeRule.waitForIdle()
+        val drawerAndHeaderMarks = composeRule.onAllNodesWithTag("bible-world-logo")
+        drawerAndHeaderMarks.assertCountEquals(2)
+        drawerAndHeaderMarks.get(0).assertIsDisplayed()
+        drawerAndHeaderMarks.get(1).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("drawer-home").performClick()
+        composeRule.waitForIdle()
     }
 
     @Test
