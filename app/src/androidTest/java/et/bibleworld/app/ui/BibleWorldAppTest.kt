@@ -1,6 +1,5 @@
 package et.bibleworld.app.ui
 
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -64,7 +63,7 @@ class BibleWorldAppTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("የመጽሐፍ ቅዱስ ዓለም")
         composeRule.onNodeWithTag("screen-title").assertTextEquals("መነሻ")
-        composeRule.onNodeWithTag("primary-nav-bible").assertExists()
+        composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
     }
 
     @Test
@@ -78,7 +77,7 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("action-customize-navigation").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Navigation settings")
-        composeRule.onNodeWithTag("navigation-settings-title").assertExists()
+        composeRule.onNodeWithTag("navigation-settings-title").assertIsDisplayed()
 
         composeRule.onNodeWithTag("open-notifications").performClick()
         composeRule.waitForIdle()
@@ -89,8 +88,8 @@ class BibleWorldAppTest {
 
         composeRule.onNodeWithTag("open-drawer").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("drawer-bible_studio").assertExists()
-        composeRule.onNodeWithTag("drawer-music_studio").assertExists()
-        composeRule.onNodeWithTag("drawer-privacy").assertExists()
+        composeRule.onNodeWithTag("drawer-bible_studio").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("drawer-music_studio").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("drawer-privacy").performScrollTo().assertIsDisplayed()
     }
 }
