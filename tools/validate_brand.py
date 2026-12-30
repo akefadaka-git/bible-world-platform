@@ -56,7 +56,7 @@ def main() -> None:
         "NightSurface": "1B2940",
     }.items():
         require(
-            re.search(rf"val\\s+{token}\\s*=\\s*Color\\(0xFF{hex_value}\\)", colors) is not None,
+            re.search(rf"val\s+{token}\s*=\s*Color\(0xFF{hex_value}\)", colors) is not None,
             f"brand token {token} uses #{hex_value}",
         )
 
