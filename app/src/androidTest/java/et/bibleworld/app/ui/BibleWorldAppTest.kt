@@ -1,10 +1,14 @@
 package et.bibleworld.app.ui
 
+import androidx.compose.ui.test.assertAll
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -58,14 +62,20 @@ class BibleWorldAppTest {
         continueAsAdult()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("Home")
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("Bible World")
-        composeRule.onNodeWithTag("bible-world-logo").assertIsDisplayed()
+        assertBothBrandMarksDisplayed()
 
         composeRule.onNodeWithText("አማ").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("app-brand-name").assertTextEquals("የመጽሐፍ ቅዱስ ዓለም")
-        composeRule.onNodeWithTag("bible-world-logo").assertIsDisplayed()
+        assertBothBrandMarksDisplayed()
         composeRule.onNodeWithTag("screen-title").assertTextEquals("መነሻ")
         composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
+    }
+
+    private fun assertBothBrandMarksDisplayed() {
+        composeRule.onAllNodesWithTag("bible-world-logo")
+            .assertCountEquals(2)
+            .assertAll(isDisplayed())
     }
 
     @Test
