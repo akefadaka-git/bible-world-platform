@@ -69,15 +69,25 @@ jobs:
           test -f "$ANDROID_AVD_HOME/bible-world-phase1-api35.ini"
           ls -la "$ANDROID_AVD_HOME"
 
+      - name: Enable and verify KVM access for the emulator
+        run: |
+          if [ ! -e /dev/kvm ]; then
+            echo "KVM device /dev/kvm is unavailable on this runner."
+            exit 1
+          fi
+          sudo chmod 666 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          ls -l /dev/kvm
+
       - name: Boot emulator with resilient ADB readiness checks and execute Compose UI tests
-        timeout-minutes: 50
+        timeout-minutes: 30
         env:
           ANDROID_AVD_HOME: /home/runner/.android/avd
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           command -v emulator
-          emulator -avd bible-world-phase1-api35 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -cores 4 -memory 4096 -no-metrics &
+          emulator -accel on -avd bible-world-phase1-api35 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -cores 4 -memory 4096 -no-metrics &
           EMULATOR_PID=$!
           cleanup() {
             adb emu kill >/dev/null 2>&1 || true
@@ -85,8 +95,8 @@ jobs:
           }
           trap cleanup EXIT
           adb start-server
-          adb wait-for-device
-          deadline=$((SECONDS + 1200))
+          timeout 180 adb wait-for-device
+          deadline=$((SECONDS + 600))
           booted=false
           while (( SECONDS < deadline )); do
             state="$(adb get-state 2>/dev/null || true)"
@@ -100,7 +110,7 @@ jobs:
             sleep 5
           done
           if [[ "$booted" != "true" ]]; then
-            echo "Emulator did not complete boot within 1200 seconds."
+            echo "Emulator did not complete boot within 600 seconds."
             adb devices -l || true
             adb logcat -d -t 2000 || true
             exit 1
