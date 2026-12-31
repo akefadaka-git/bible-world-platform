@@ -87,9 +87,7 @@ private enum class AppDestination(
     CLASSROOM("▦"),
     DISCOVER("◇"),
     DOWNLOADS("⇩"),
-    BIBLE_STUDIO("✎"),
     GAME_STUDIO("⚑"),
-    MUSIC_STUDIO("♫"),
     EVENTS("◷"),
     SETTINGS("⚙", true),
     NAVIGATION_SETTINGS("☷", true),
@@ -121,9 +119,7 @@ private fun AppDestination.label(am: Boolean): String = when (this) {
     AppDestination.CLASSROOM -> if (am) "ክፍል" else "Classroom"
     AppDestination.DISCOVER -> if (am) "አስስ" else "Discover"
     AppDestination.DOWNLOADS -> if (am) "የወረዱ" else "Downloads"
-    AppDestination.BIBLE_STUDIO -> if (am) "መጽሐፍ ቅዱስ ስቱዲዮ" else "Bible Studio"
     AppDestination.GAME_STUDIO -> if (am) "ጨዋታ ስቱዲዮ" else "Game Studio"
-    AppDestination.MUSIC_STUDIO -> if (am) "ሙዚቃ ስቱዲዮ" else "Music Studio"
     AppDestination.EVENTS -> if (am) "ዝግጅቶች" else "Events"
     AppDestination.SETTINGS -> if (am) "ቅንብሮች" else "Settings"
     AppDestination.NAVIGATION_SETTINGS -> if (am) "የአሰሳ ቅንብሮች" else "Navigation settings"
@@ -261,6 +257,12 @@ private fun MainShell(
     val scope = rememberCoroutineScope()
     val ordered = destinationOrder.mapNotNull { name -> AppDestination.entries.firstOrNull { it.name == name } }
     val visible = ordered.filter { it.name in visibleDestinations }
+    // Notifications and messages already have dedicated top-bar entry points;
+    // navigation settings is reachable from Profile and Settings. Keep those
+    // controls out of the general drawer to avoid duplicate destinations.
+    val drawerDestinations = ordered.filterNot {
+        it in setOf(AppDestination.NOTIFICATIONS, AppDestination.MESSAGES, AppDestination.NAVIGATION_SETTINGS)
+    }
     val bottomDestinations = visible.take(5)
     val contentScrollState = rememberScrollState()
     LaunchedEffect(selectedDestination) { contentScrollState.scrollTo(0) }
@@ -275,7 +277,7 @@ private fun MainShell(
                 }
                 Divider()
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)) {
-                    ordered.forEach { destination ->
+                    drawerDestinations.forEach { destination ->
                         NavigationDrawerItem(
                             label = { Text(destination.label(am)) },
                             selected = selectedDestination == destination,
@@ -334,7 +336,7 @@ private fun MainShell(
             Row(Modifier.fillMaxSize().padding(padding)) {
                 if (navigationMode == NavigationMode.SIDEBAR) {
                     NavigationRail {
-                        visible.take(7).forEach { destination ->
+                        visible.filterNot { it in setOf(AppDestination.NOTIFICATIONS, AppDestination.MESSAGES, AppDestination.NAVIGATION_SETTINGS) }.take(7).forEach { destination ->
                             NavigationRailItem(
                                 selected = selectedDestination == destination,
                                 onClick = { onDestinationSelected(destination) },
