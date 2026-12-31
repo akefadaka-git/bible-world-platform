@@ -74,7 +74,9 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           emulator-boot-timeout: 1200
           disable-animations: true
-          cores: 2
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
           avd-name: bible-world-phase1-api35
           force-avd-creation: true
           script: gradle --no-daemon --max-workers=1 :app:connectedDebugAndroidTest
