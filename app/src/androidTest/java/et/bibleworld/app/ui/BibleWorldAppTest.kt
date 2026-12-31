@@ -3,6 +3,7 @@ package et.bibleworld.app.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -56,6 +58,7 @@ class BibleWorldAppTest {
 
         composeRule.onNodeWithTag("guardian-acknowledgement").performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("guardian-acknowledgement").assertIsOn()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
         composeRule.onNodeWithText("Continue").performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -110,28 +113,30 @@ class BibleWorldAppTest {
 
     @Test
     fun systemFontScaleIncreasesRenderedTextSize() {
-        fun renderedTextHeight(fontScale: Float): Int {
-            composeRule.setContent {
-                val currentDensity = LocalDensity.current
-                CompositionLocalProvider(
-                    LocalDensity provides Density(currentDensity.density, fontScale)
-                ) {
-                    BibleWorldTheme {
-                        Text(
-                            text = "Bible World readable text",
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.testTag("font-scale-probe")
-                        )
-                    }
+        val fontScale = mutableFloatStateOf(1.0f)
+        composeRule.setContent {
+            val currentDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(currentDensity.density, fontScale.floatValue)
+            ) {
+                BibleWorldTheme {
+                    Text(
+                        text = "Bible World readable text",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.testTag("font-scale-probe")
+                    )
                 }
             }
-            composeRule.waitForIdle()
-            return composeRule.onNodeWithTag("font-scale-probe")
-                .fetchSemanticsNode().size.height
         }
 
-        val standardHeight = renderedTextHeight(1.0f)
-        val enlargedHeight = renderedTextHeight(1.5f)
+        composeRule.waitForIdle()
+        val standardHeight = composeRule.onNodeWithTag("font-scale-probe")
+            .fetchSemanticsNode().size.height
+
+        composeRule.runOnIdle { fontScale.floatValue = 1.5f }
+        composeRule.waitForIdle()
+        val enlargedHeight = composeRule.onNodeWithTag("font-scale-probe")
+            .fetchSemanticsNode().size.height
 
         assertTrue(
             "Text should grow when Android font scale increases from 1.0 to 1.5; " +
