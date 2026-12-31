@@ -1,5 +1,10 @@
 package et.bibleworld.app.ui
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -10,7 +15,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import et.bibleworld.app.ui.theme.BibleWorldTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -69,20 +76,6 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("primary-nav-bible").assertIsDisplayed()
     }
 
-    private fun assertBrandMarksDisplayedInHeaderAndDrawer() {
-        val brandMarks = composeRule.onAllNodesWithTag("bible-world-logo")
-        brandMarks.get(0).assertIsDisplayed()
-
-        composeRule.onNodeWithTag("open-drawer").performClick()
-        composeRule.waitForIdle()
-        val drawerAndHeaderMarks = composeRule.onAllNodesWithTag("bible-world-logo")
-        drawerAndHeaderMarks.get(0).assertIsDisplayed()
-        drawerAndHeaderMarks.get(1).assertIsDisplayed()
-
-        composeRule.onNodeWithTag("drawer-home").performClick()
-        composeRule.waitForIdle()
-    }
-
     @Test
     fun profileSettingsInboxAndReservedDrawerDestinationsAreReachable() {
         launchApp()
@@ -108,5 +101,51 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("drawer-bible_studio").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("drawer-music_studio").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("drawer-privacy").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun systemFontScaleIncreasesRenderedTextSize() {
+        fun renderedTextHeight(fontScale: Float): Int {
+            composeRule.setContent {
+                val currentDensity = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(currentDensity.density, fontScale)
+                ) {
+                    BibleWorldTheme {
+                        Text(
+                            text = "Bible World readable text",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.testTag("font-scale-probe")
+                        )
+                    }
+                }
+            }
+            composeRule.waitForIdle()
+            return composeRule.onNodeWithTag("font-scale-probe")
+                .fetchSemanticsNode().size.height
+        }
+
+        val standardHeight = renderedTextHeight(1.0f)
+        val enlargedHeight = renderedTextHeight(1.5f)
+
+        assertTrue(
+            "Text should grow when Android font scale increases from 1.0 to 1.5; " +
+                "standard=$standardHeight px, enlarged=$enlargedHeight px",
+            enlargedHeight > standardHeight
+        )
+    }
+
+    private fun assertBrandMarksDisplayedInHeaderAndDrawer() {
+        val brandMarks = composeRule.onAllNodesWithTag("bible-world-logo")
+        brandMarks.get(0).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("open-drawer").performClick()
+        composeRule.waitForIdle()
+        val drawerAndHeaderMarks = composeRule.onAllNodesWithTag("bible-world-logo")
+        drawerAndHeaderMarks.get(0).assertIsDisplayed()
+        drawerAndHeaderMarks.get(1).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("drawer-home").performClick()
+        composeRule.waitForIdle()
     }
 }
