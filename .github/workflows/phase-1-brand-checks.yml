@@ -61,9 +61,13 @@ jobs:
         run: gradle --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
 
       - name: Create API 35 test AVD
+        env:
+          ANDROID_AVD_HOME: /home/runner/.android/avd
         run: |
-          mkdir -p "$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo "no" | avdmanager create avd --force --name bible-world-phase1-api35 --package "system-images;android-35;google_apis;x86_64" --device "pixel_2"
+          test -f "$ANDROID_AVD_HOME/bible-world-phase1-api35.ini"
+          ls -la "$ANDROID_AVD_HOME"
 
       - name: Boot emulator with resilient ADB readiness checks and execute Compose UI tests
         timeout-minutes: 50
