@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -98,8 +99,11 @@ class BibleWorldAppTest {
 
         composeRule.onNodeWithTag("open-drawer").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("drawer-bible_studio").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("drawer-music_studio").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("drawer-bible_studio").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer-music_studio").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer-notifications").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer-messages").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer-navigation_settings").assertDoesNotExist()
         composeRule.onNodeWithTag("drawer-privacy").performScrollTo().assertIsDisplayed()
     }
 
