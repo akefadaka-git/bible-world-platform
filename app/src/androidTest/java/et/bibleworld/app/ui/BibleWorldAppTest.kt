@@ -56,7 +56,7 @@ class BibleWorldAppTest {
         composeRule.onNodeWithText("Parent or guardian guidance").assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertIsNotEnabled()
 
-        composeRule.onNodeWithTag("guardian-acknowledgement").performClick()
+        composeRule.onNodeWithTag("guardian-acknowledgement").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("guardian-acknowledgement").assertIsOn()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
