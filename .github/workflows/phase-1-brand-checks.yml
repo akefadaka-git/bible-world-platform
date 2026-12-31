@@ -50,7 +50,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android 17 SDK components
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "system-images;android-35;google_apis;x86_64"
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
 
       - name: Set up Gradle 9.7.0
         uses: gradle/actions/setup-gradle@v4
@@ -71,6 +71,8 @@ jobs:
           ANDROID_AVD_HOME: /home/runner/.android/avd
         run: |
           set -euo pipefail
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          command -v emulator
           emulator -avd bible-world-phase1-api35 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -cores 4 -memory 4096 -no-metrics &
           EMULATOR_PID=$!
           cleanup() {
