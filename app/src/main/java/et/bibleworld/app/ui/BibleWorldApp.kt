@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -223,8 +224,17 @@ private fun OnboardingScreen(
                     Text(if (am) "ለልጆች የሚሆን መለያ ከመፍጠር በፊት የወላጅ/አሳዳጊ ቁጥጥር ያስፈልጋል። ይህ የመጀመሪያ ማሳያ ብቻ ነው፤ ፈቃድ አይሰበስብም።"
                         else "A parent or guardian must supervise any child account setup. This is only an onboarding preview and does not collect consent.",
                         style = MaterialTheme.typography.bodyMedium)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = guardianAcknowledged, onCheckedChange = onGuardianAcknowledgedChange, modifier = Modifier.testTag("guardian-acknowledgement"))
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .toggleable(
+                                value = guardianAcknowledged,
+                                role = Role.Checkbox,
+                                onValueChange = onGuardianAcknowledgedChange
+                            )
+                            .testTag("guardian-acknowledgement"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(checked = guardianAcknowledged, onCheckedChange = null)
                         Text(if (am) "መመሪያውን ተረድቻለሁ" else "I understand this guidance")
                     }
                 }
