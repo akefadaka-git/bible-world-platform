@@ -2,6 +2,7 @@ package et.bibleworld.app.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,33 @@ import et.bibleworld.app.ui.theme.WorldTeal
 import kotlinx.coroutines.launch
 
 private enum class NavigationMode { BOTTOM_BAR, DRAWER, SIDEBAR }
+
+private enum class DrawerSection {
+    EXPLORE, SCRIPTURE, PLAY_LEARN, COMMUNITY, ACCOUNT;
+
+    fun label(am: Boolean): String = when (this) {
+        EXPLORE -> if (am) "አስስ" else "Explore"
+        SCRIPTURE -> if (am) "መጽሐፍ ቅዱስና ጥናት" else "Bible & Study"
+        PLAY_LEARN -> if (am) "ጨዋታና እድገት" else "Play & Progress"
+        COMMUNITY -> if (am) "ማኅበረሰብ" else "Community"
+        ACCOUNT -> if (am) "መለያና ድጋፍ" else "Account & Support"
+    }
+}
+
+private fun AppDestination.drawerSection(): DrawerSection = when (this) {
+    AppDestination.HOME, AppDestination.SEARCH, AppDestination.DISCOVER -> DrawerSection.EXPLORE
+    AppDestination.BIBLE, AppDestination.BOOKMARKS, AppDestination.READING_PLANS,
+    AppDestination.AUDIO_BIBLE, AppDestination.DAILY_VERSE, AppDestination.PRAYER,
+    AppDestination.DOWNLOADS -> DrawerSection.SCRIPTURE
+    AppDestination.PLAY, AppDestination.GAME_STUDIO, AppDestination.PROGRESS,
+    AppDestination.ACHIEVEMENTS, AppDestination.LEADERBOARD -> DrawerSection.PLAY_LEARN
+    AppDestination.GROUPS, AppDestination.FAMILY, AppDestination.FRIENDS,
+    AppDestination.CHURCH, AppDestination.CLASSROOM, AppDestination.EVENTS -> DrawerSection.COMMUNITY
+    AppDestination.PROFILE, AppDestination.SETTINGS, AppDestination.PRIVACY,
+    AppDestination.HELP, AppDestination.ABOUT -> DrawerSection.ACCOUNT
+    AppDestination.NOTIFICATIONS, AppDestination.MESSAGES,
+    AppDestination.NAVIGATION_SETTINGS -> DrawerSection.ACCOUNT
+}
 
 private enum class AppDestination(
     val icon: String,
@@ -265,6 +293,9 @@ private fun MainShell(
     val am = language == AppLanguage.AMHARIC
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var expandedDrawerSections by rememberSaveable {
+        mutableStateOf(setOf(DrawerSection.EXPLORE.name))
+    }
     val ordered = destinationOrder.mapNotNull { name -> AppDestination.entries.firstOrNull { it.name == name } }
     val visible = ordered.filter { it.name in visibleDestinations }
     // Notifications and messages already have dedicated top-bar entry points;
@@ -287,17 +318,52 @@ private fun MainShell(
                 }
                 Divider()
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)) {
-                    drawerDestinations.forEach { destination ->
-                        NavigationDrawerItem(
-                            label = { Text(destination.label(am)) },
-                            selected = selectedDestination == destination,
-                            onClick = {
-                                onDestinationSelected(destination)
-                                scope.launch { drawerState.close() }
-                            },
-                            icon = { Text(destination.icon) },
-                            modifier = Modifier.padding(vertical = 2.dp).testTag("drawer-${destination.name.lowercase()}")
-                        )
+                    DrawerSection.entries.forEach { section ->
+                        val sectionDestinations = drawerDestinations.filter { it.drawerSection() == section }
+                        if (sectionDestinations.isNotEmpty()) {
+                            val expanded = section.name in expandedDrawerSections
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        expandedDrawerSections = if (expanded) {
+                                            expandedDrawerSections - section.name
+                                        } else {
+                                            expandedDrawerSections + section.name
+                                        }
+                                    }
+                                    .testTag("drawer-section-${section.name.lowercase()}")
+                                    .padding(horizontal = 12.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    section.label(am),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    if (expanded) "⌃" else "⌄",
+                                    modifier = Modifier.testTag("drawer-section-chevron-${section.name.lowercase()}")
+                                )
+                            }
+                            if (expanded) {
+                                sectionDestinations.forEach { destination ->
+                                    NavigationDrawerItem(
+                                        label = { Text(destination.label(am)) },
+                                        selected = selectedDestination == destination,
+                                        onClick = {
+                                            onDestinationSelected(destination)
+                                            scope.launch { drawerState.close() }
+                                        },
+                                        icon = { Text(destination.icon) },
+                                        modifier = Modifier.padding(start = 8.dp, top = 1.dp, bottom = 1.dp)
+                                            .testTag("drawer-${destination.name.lowercase()}")
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -385,7 +451,7 @@ private fun MainShell(
 private fun HomeContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (am) "በየቀኑ ተማር፣ አስታውስ፣ አድግ" else "Learn, remember and grow",
+            Text(if (am) "በየቀኑ ተማር፣ አስታውስ፣ እደግ" else "Learn, remember and grow",
                 color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(if (am) "በቃሉ ውስጥ አዲስ ጉዞ ዛሬ ይጀምር።" else "Begin a new journey through the Bible today.", color = MaterialTheme.colorScheme.onPrimary)
         }
