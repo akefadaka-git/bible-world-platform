@@ -119,7 +119,7 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("drawer-family").assertIsDisplayed()
         composeRule.onNodeWithTag("drawer-section-account").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("drawer-bible_studio").assertCountEquals(0)
+        composeRule.onAllNodesWithTag("drawer-bible_studio").assertCountEquals(0)
         composeRule.onAllNodesWithTag("drawer-music_studio").assertCountEquals(0)
         composeRule.onAllNodesWithTag("drawer-notifications").assertCountEquals(0)
         composeRule.onAllNodesWithTag("drawer-messages").assertCountEquals(0)
