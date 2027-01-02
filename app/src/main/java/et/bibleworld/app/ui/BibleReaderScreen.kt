@@ -111,7 +111,7 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
             }
             Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(18.dp)) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text(if(am) "66 መጻሕፍት" else "66-book catalogue",fontWeight=FontWeight.Bold,color=WorldTeal)
-                Text(if(am) book.am else book.en,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                Text(if(am) book.am else book.en,modifier=Modifier.testTag("reader-book-title"),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
                 Text(book.testament+" • "+book.chapters+(if(am) " ምዕራፎች" else " chapters"))
                 Column(Modifier.height(180.dp).verticalScroll(rememberScrollState())) {
                     readerBooks.forEach { item ->
