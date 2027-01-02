@@ -64,7 +64,7 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
     var bookmarks by remember { mutableStateOf(prefs.getStringSet("bookmarks",emptySet())?.toSet()?:emptySet()) }
     var favorites by remember { mutableStateOf(prefs.getStringSet("favorites",emptySet())?.toSet()?:emptySet()) }
     var notes by remember { mutableStateOf(prefs.all.filterKeys { it.startsWith("note:") }.mapKeys { it.key.removePrefix("note:") }.mapValues { it.value as? String ?: "" }) }
-    LaunchedEffect(ref, notes) { note=notes[ref] ?: "" }
+    LaunchedEffect(ref) { note=notes[ref] ?: "" }
     fun persist(key:String,set:Set<String>) { prefs.edit().putStringSet(key,set).apply() }
     fun share() {
         val payload=ref+"\nBible World\n"+(if(am) "የጥናት ማጣቀሻ፤ የተፈቀደ የጽሑፍ እትም ሲገናኝ ይታያል።" else "Study reference. Scripture text will appear when a licensed edition is connected.")
