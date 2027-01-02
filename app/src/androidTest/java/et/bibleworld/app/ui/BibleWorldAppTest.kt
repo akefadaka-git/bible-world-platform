@@ -206,7 +206,7 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("reader-tab-read").performClick()
         composeRule.onNodeWithTag("reader-note").performScrollTo().performTextInput("Study note for John")
         composeRule.onNodeWithTag("reader-save-note").performScrollTo().performClick()
-        composeRule.onNodeWithTag("reader-tab-notes").performClick()
+        composeRule.onNodeWithTag("reader-tab-notes").performScrollTo().performClick()
         composeRule.onNodeWithText("Study note for John").assertIsDisplayed()
         composeRule.onNodeWithTag("reader-saved-reference-John-1").performScrollTo().assertIsDisplayed()
     }
