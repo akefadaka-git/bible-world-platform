@@ -87,7 +87,7 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
         else { if(uri!=null) context.contentResolver.delete(uri,null,null); Toast.makeText(context,if(am) "ምስል ማስቀመጥ አልተሳካም" else "Image export failed",Toast.LENGTH_LONG).show() }
     }
 
-    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             listOf("READ","BOOKMARKS","FAVORITES","NOTES").forEach { item ->
                 OutlinedButton(onClick={tab=item},modifier=Modifier.weight(1f).testTag("reader-tab-"+item.lowercase())) {
