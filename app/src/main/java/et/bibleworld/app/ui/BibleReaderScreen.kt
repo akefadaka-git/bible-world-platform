@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import et.bibleworld.app.domain.ScriptureSearchIndex
 import et.bibleworld.app.ui.theme.WorldTeal
 
 private data class ReaderBook(val id:String,val en:String,val am:String,val chapters:Int,val testament:String)
@@ -51,14 +52,17 @@ ReaderBook("mat","Matthew","ማቴዎስ",28,"NT"),ReaderBook("mrk","Mark","ማ�
 )
 
 @Composable
-fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false) {
+fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false,scriptureIndex:ScriptureSearchIndex?=null,scriptureEditionLabel:String?=null) {
     val context= LocalContext.current
     val prefs= remember { context.getSharedPreferences("bible_world_reader",0) }
     var bookId by rememberSaveable { mutableStateOf("gen") }
     var chapter by rememberSaveable { mutableStateOf(1) }
     var tab by rememberSaveable { mutableStateOf(startTab) }
     var query by rememberSaveable { mutableStateOf("") }
+    var verseQuery by rememberSaveable { mutableStateOf("") }
+    var submittedVerseQuery by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
+    val verseHits = remember(scriptureIndex, submittedVerseQuery) { scriptureIndex?.search(submittedVerseQuery).orEmpty() }
     val book=readerBooks.first { it.id==bookId }
     val ref=book.en+" "+chapter
     var bookmarks by remember { mutableStateOf(prefs.getStringSet("bookmarks",emptySet())?.toSet()?:emptySet()) }
@@ -115,26 +119,50 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
                 Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text(if(am) "በጥቅስ ውስጥ ፈልግ" else "Search Scripture verses",
                         style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                    Text(if(am) "የሚጠቀሙት እትም: አልተጫነም" else "Selected edition: No approved Amharic edition installed",
-                        color=WorldTeal,fontWeight=FontWeight.SemiBold)
+                    Text(
+                        scriptureEditionLabel ?: if(am) "የተፈቀደ እትም አልተጫነም" else "No approved Scripture edition installed",
+                        modifier=Modifier.testTag("reader-verse-search-edition"),
+                        color=WorldTeal,fontWeight=FontWeight.SemiBold
+                    )
                     OutlinedTextField(
-                        value="",
-                        onValueChange={},
+                        value=verseQuery,
+                        onValueChange={verseQuery=it},
                         modifier=Modifier.fillMaxWidth().testTag("reader-verse-search"),
-                        enabled=false,
-                        label={Text(if(am) "ቃል ወይም ሐረግ" else "Word or phrase")}
+                        enabled=scriptureIndex != null,
+                        label={Text(if(am) "ቃል ወይም ሐረግ" else "Word or phrase")},
+                        singleLine=true
                     )
                     Button(
-                        onClick={},
-                        enabled=false,
+                        onClick={submittedVerseQuery=verseQuery},
+                        enabled=scriptureIndex != null && verseQuery.isNotBlank(),
                         modifier=Modifier.fillMaxWidth().testTag("reader-verse-search-action")
                     ) { Text(if(am) "ጥቅሶችን ፈልግ" else "Search verses") }
-                    Text(
-                        if(am) "የተረጋገጠ የማሰራጨት ፈቃድ ያለው የአማርኛ ጽሑፍ እስኪጫን ድረስ የጥቅስ ፍለጋ አይገኝም። የሐሰት ወይም ያልተፈቀደ ጥቅስ አይታይም።"
-                        else "Full-text search is unavailable until a verified, redistributable Scripture edition is installed. No sample or unlicensed verses will be shown.",
-                        modifier=Modifier.testTag("reader-verse-search-status"),
-                        style=MaterialTheme.typography.bodySmall
-                    )
+                    if (scriptureIndex == null) {
+                        Text(
+                            if(am) "የተረጋገጠ የማሰራጨት ፈቃድ ያለው የአማርኛ ጽሑፍ እስኪጫን ድረስ የጥቅስ ፍለጋ አይገኝም። የሐሰት ወይም ያልተፈቀደ ጥቅስ አይታይም።"
+                            else "Full-text search is unavailable until a verified, redistributable Scripture edition is installed. No sample or unlicensed verses will be shown.",
+                            modifier=Modifier.testTag("reader-verse-search-status"),
+                            style=MaterialTheme.typography.bodySmall
+                        )
+                    } else if (submittedVerseQuery.isNotBlank()) {
+                        if (verseHits.isEmpty()) {
+                            Text(if(am) "ምንም ጥቅስ አልተገኘም" else "No matching verses")
+                        } else {
+                            verseHits.forEach { hit ->
+                                val hitBook = readerBooks.firstOrNull { it.id == hit.verse.bookId }
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(10.dp)) {
+                                        Text(
+                                            (hitBook?.let { if(am) it.am else it.en } ?: hit.verse.bookId) +
+                                                " " + hit.verse.chapter + ":" + hit.verse.verse,
+                                            fontWeight=FontWeight.Bold
+                                        )
+                                        Text(hit.verse.text)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(18.dp)) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {

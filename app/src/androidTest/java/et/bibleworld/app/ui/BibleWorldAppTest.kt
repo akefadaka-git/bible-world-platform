@@ -21,6 +21,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
+import et.bibleworld.app.domain.ScriptureSearchIndex
+import et.bibleworld.app.domain.ScriptureVerse
 import et.bibleworld.app.ui.theme.BibleWorldTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -177,6 +179,36 @@ class BibleWorldAppTest {
         composeRule.waitForIdle()
     }
     
+    @Test
+    fun verseSearchDisplaysResultsFromAnInjectedEditionIndex() {
+        val testOnlyIndex = ScriptureSearchIndex(
+            editionId = "synthetic-ui-test",
+            verses = listOf(
+                ScriptureVerse(
+                    editionId = "synthetic-ui-test",
+                    bookId = "gen",
+                    bookOrder = 0,
+                    chapter = 1,
+                    verse = 1,
+                    text = "የፈተና ሰው ቃል"
+                )
+            )
+        )
+        composeRule.setContent {
+            BibleWorldTheme {
+                BibleReaderScreen(
+                    am = false,
+                    scriptureIndex = testOnlyIndex,
+                    scriptureEditionLabel = "Synthetic UI test fixture only"
+                )
+            }
+        }
+        composeRule.onNodeWithTag("reader-verse-search").assertIsEnabled().performTextInput("ፈተና")
+        composeRule.onNodeWithTag("reader-verse-search-action").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Genesis 1:1").assertIsDisplayed()
+        composeRule.onNodeWithText("የፈተና ሰው ቃል").assertIsDisplayed()
+    }
+
     @Test
     fun verseSearchShowsExplicitUnavailableStateWithoutApprovedEdition() {
         composeRule.setContent {
