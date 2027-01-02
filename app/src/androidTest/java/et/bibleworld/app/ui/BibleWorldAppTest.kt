@@ -178,6 +178,20 @@ class BibleWorldAppTest {
     }
     
     @Test
+    fun verseSearchShowsExplicitUnavailableStateWithoutApprovedEdition() {
+        composeRule.setContent {
+            BibleWorldTheme {
+                BibleReaderScreen(am = false)
+            }
+        }
+        composeRule.onNodeWithTag("reader-verse-search-unavailable").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("reader-verse-search").assertIsNotEnabled()
+        composeRule.onNodeWithTag("reader-verse-search-action").assertIsNotEnabled()
+        composeRule.onNodeWithTag("reader-verse-search-status").assertIsDisplayed()
+        composeRule.onNodeWithText("Selected edition: No approved Amharic edition installed").assertIsDisplayed()
+    }
+
+    @Test
     fun bibleReaderSearchBookmarksFavoritesAndNotesWork() {
         val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         context.getSharedPreferences("bible_world_reader", 0).edit().clear().commit()

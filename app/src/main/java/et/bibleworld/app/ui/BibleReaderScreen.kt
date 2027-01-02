@@ -111,6 +111,32 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
                     if(results.isEmpty()) Text(if(am) "ውጤት የለም" else "No matching book")
                 } }
             }
+            Card(Modifier.fillMaxWidth().testTag("reader-verse-search-unavailable"),shape=RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(if(am) "በጥቅስ ውስጥ ፈልግ" else "Search Scripture verses",
+                        style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    Text(if(am) "የሚጠቀሙት እትም: አልተጫነም" else "Selected edition: No approved Amharic edition installed",
+                        color=WorldTeal,fontWeight=FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value="",
+                        onValueChange={},
+                        modifier=Modifier.fillMaxWidth().testTag("reader-verse-search"),
+                        enabled=false,
+                        label={Text(if(am) "ቃል ወይም ሐረግ" else "Word or phrase")}
+                    )
+                    Button(
+                        onClick={},
+                        enabled=false,
+                        modifier=Modifier.fillMaxWidth().testTag("reader-verse-search-action")
+                    ) { Text(if(am) "ጥቅሶችን ፈልግ" else "Search verses") }
+                    Text(
+                        if(am) "የተረጋገጠ የማሰራጨት ፈቃድ ያለው የአማርኛ ጽሑፍ እስኪጫን ድረስ የጥቅስ ፍለጋ አይገኝም። የሐሰት ወይም ያልተፈቀደ ጥቅስ አይታይም።"
+                        else "Full-text search is unavailable until a verified, redistributable Scripture edition is installed. No sample or unlicensed verses will be shown.",
+                        modifier=Modifier.testTag("reader-verse-search-status"),
+                        style=MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
             Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(18.dp)) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text(if(am) "66 መጻሕፍት" else "66-book catalogue",fontWeight=FontWeight.Bold,color=WorldTeal)
                 Text(if(am) book.am else book.en,modifier=Modifier.testTag("reader-book-title"),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
