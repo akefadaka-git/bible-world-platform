@@ -65,6 +65,8 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
     var favorites by remember { mutableStateOf(prefs.getStringSet("favorites",emptySet())?.toSet()?:emptySet()) }
     var notes by remember { mutableStateOf(prefs.all.filterKeys { it.startsWith("note:") }.mapKeys { it.key.removePrefix("note:") }.mapValues { it.value as? String ?: "" }) }
     LaunchedEffect(ref) { note=notes[ref] ?: "" }
+    val readerScrollState = rememberScrollState()
+    LaunchedEffect(tab) { readerScrollState.scrollTo(0) }
     fun persist(key:String,set:Set<String>) { prefs.edit().putStringSet(key,set).apply() }
     fun share() {
         val payload=ref+"\nBible World\n"+(if(am) "የጥናት ማጣቀሻ፤ የተፈቀደ የጽሑፍ እትም ሲገናኝ ይታያል።" else "Study reference. Scripture text will appear when a licensed edition is connected.")
@@ -87,7 +89,7 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
         else { if(uri!=null) context.contentResolver.delete(uri,null,null); Toast.makeText(context,if(am) "ምስል ማስቀመጥ አልተሳካም" else "Image export failed",Toast.LENGTH_LONG).show() }
     }
 
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(readerScrollState),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             listOf("READ","BOOKMARKS","FAVORITES","NOTES").forEach { item ->
                 OutlinedButton(onClick={tab=item},modifier=Modifier.weight(1f).testTag("reader-tab-"+item.lowercase())) {
