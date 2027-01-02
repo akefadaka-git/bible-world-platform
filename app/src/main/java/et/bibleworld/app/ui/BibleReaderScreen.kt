@@ -102,7 +102,7 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(8.dp)) {
                     Text(if(am) "የፍለጋ ውጤቶች" else "Search results",fontWeight=FontWeight.Bold)
                     results.take(15).forEach { result ->
-                        Row(Modifier.fillMaxWidth().clickable { bookId=result.id; chapter=1; query="" }.padding(9.dp),horizontalArrangement=Arrangement.SpaceBetween) {
+                        Row(Modifier.fillMaxWidth().clickable { bookId=result.id; chapter=1; query="" }.testTag("reader-book-result-"+result.id).padding(9.dp),horizontalArrangement=Arrangement.SpaceBetween) {
                             Text(if(am) result.am else result.en); Text(result.chapters.toString(),color=WorldTeal)
                         }
                     }

@@ -190,7 +190,7 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("reader-book-title").assertTextEquals("Genesis")
 
         composeRule.onNodeWithTag("reader-search").performTextInput("John")
-        composeRule.onNodeWithText("John").performClick()
+        composeRule.onNodeWithTag("reader-book-result-jhn").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("reader-book-title").assertTextEquals("John")
 
