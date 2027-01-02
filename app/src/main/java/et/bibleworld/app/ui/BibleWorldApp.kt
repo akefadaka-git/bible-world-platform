@@ -428,6 +428,9 @@ private fun MainShell(
                 ) {
                     when (selectedDestination) {
                         AppDestination.HOME -> HomeContent(am, onDestinationSelected)
+                        AppDestination.BIBLE -> BibleReaderScreen(am, "READ")
+                        AppDestination.BOOKMARKS -> BibleReaderScreen(am, "BOOKMARKS")
+                        AppDestination.SEARCH -> BibleReaderScreen(am, "READ", true)
                         AppDestination.PROFILE -> ProfileContent(am, onDestinationSelected)
                         AppDestination.NOTIFICATIONS -> InboxContent(am, notifications = true)
                         AppDestination.MESSAGES -> InboxContent(am, notifications = false)
