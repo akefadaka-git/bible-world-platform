@@ -149,7 +149,7 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
             Text(when(tab) { "BOOKMARKS"->if(am) "የተቀመጡ ዕልባቶች" else "Bookmarks"; "FAVORITES"->if(am) "ተወዳጅ ማጣቀሻዎች" else "Favorites"; else->if(am) "ማስታወሻዎች" else "Notes" },style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             if(entries.isEmpty()) Text(if(am) "ገና ምንም አልተቀመጠም።" else "Nothing saved yet.")
             entries.forEach { entry -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
-                Text(entry,fontWeight=FontWeight.Bold)
+                Text(entry,modifier=Modifier.testTag("reader-saved-reference-"+entry.replace(" ","-")),fontWeight=FontWeight.Bold)
                 if(tab=="NOTES") Text(notes[entry].orEmpty())
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick={val found=readerBooks.firstOrNull { entry.startsWith(it.en+" ") };if(found!=null){bookId=found.id;chapter=entry.removePrefix(found.en+" ").toIntOrNull()?:1;tab="READ"}}){Text(if(am) "ክፈት" else "Open")}
