@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import et.bibleworld.app.ui.theme.BibleWorldTheme
 import org.junit.Assert.assertTrue
@@ -175,4 +176,39 @@ class BibleWorldAppTest {
         composeRule.onNodeWithTag("drawer-home").performClick()
         composeRule.waitForIdle()
     }
+    
+    @Test
+    fun bibleReaderSearchBookmarksFavoritesAndNotesWork() {
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        context.getSharedPreferences("bible_world_reader", 0).edit().clear().commit()
+        composeRule.setContent {
+            BibleWorldTheme {
+                BibleReaderScreen(am = false)
+            }
+        }
+        composeRule.onNodeWithText("66-book catalogue").assertIsDisplayed()
+        composeRule.onNodeWithTag("reader-book-title").assertTextEquals("Genesis")
+
+        composeRule.onNodeWithTag("reader-search").performTextInput("John")
+        composeRule.onNodeWithText("John").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("reader-book-title").assertTextEquals("John")
+
+        composeRule.onNodeWithTag("reader-bookmark").performClick()
+        composeRule.onNodeWithTag("reader-tab-bookmarks").performClick()
+        composeRule.onNodeWithText("John 1").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("reader-tab-read").performClick()
+        composeRule.onNodeWithTag("reader-favorite").performClick()
+        composeRule.onNodeWithTag("reader-tab-favorites").performClick()
+        composeRule.onNodeWithText("John 1").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("reader-tab-read").performClick()
+        composeRule.onNodeWithTag("reader-note").performTextInput("Study note for John")
+        composeRule.onNodeWithTag("reader-save-note").performClick()
+        composeRule.onNodeWithTag("reader-tab-notes").performClick()
+        composeRule.onNodeWithText("Study note for John").assertIsDisplayed()
+        composeRule.onNodeWithText("John 1").assertIsDisplayed()
+    }
+
 }

@@ -89,13 +89,13 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             listOf("READ","BOOKMARKS","FAVORITES","NOTES").forEach { item ->
-                OutlinedButton(onClick={tab=item},modifier=Modifier.weight(1f)) {
+                OutlinedButton(onClick={tab=item},modifier=Modifier.weight(1f).testTag("reader-tab-"+item.lowercase())) {
                     Text(when(item) { "READ"->if(am) "አንብብ" else "Read"; "BOOKMARKS"->if(am) "ዕልባት" else "Saved"; "FAVORITES"->if(am) "ተወዳጅ" else "Likes"; else->if(am) "ማስታወሻ" else "Notes" },fontSize=10.sp)
                 }
             }
         }
         if(tab=="READ") {
-            OutlinedTextField(query,{query=it},Modifier.fillMaxWidth(),label={Text(if(am) "መጽሐፍ ወይም ማጣቀሻ ፈልግ" else "Search books or references")},singleLine=true)
+            OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().testTag("reader-search"),label={Text(if(am) "መጽሐፍ ወይም ማጣቀሻ ፈልግ" else "Search books or references")},singleLine=true)
             if(query.isNotBlank()) {
                 val results=readerBooks.filter { it.en.contains(query,true)||it.am.contains(query,true) }
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(8.dp)) {
@@ -130,16 +130,16 @@ fun BibleReaderScreen(am:Boolean,startTab:String="READ",openSearch:Boolean=false
                 Text(if(am) "የምዕራፍ ጽሑፍ" else "Chapter text",fontWeight=FontWeight.Bold)
                 Text(if(am) "ለዚህ እትም የተፈቀደ የጽሑፍ ምንጭ ሲገናኝ የጥቅሶች ጽሑፍ እዚህ ይታያል።" else "Verse text will appear when a redistribution-approved Bible edition is connected.")
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick={bookmarks=if(ref in bookmarks) bookmarks-ref else bookmarks+ref;persist("bookmarks",bookmarks)},modifier=Modifier.weight(1f)){Text(if(ref in bookmarks) if(am) "ዕልባት አስወግድ" else "Unbookmark" else if(am) "ዕልባት" else "Bookmark")}
-                    OutlinedButton(onClick={favorites=if(ref in favorites) favorites-ref else favorites+ref;persist("favorites",favorites)},modifier=Modifier.weight(1f)){Text(if(ref in favorites) "♥" else "♡")}
+                    OutlinedButton(onClick={bookmarks=if(ref in bookmarks) bookmarks-ref else bookmarks+ref;persist("bookmarks",bookmarks)},modifier=Modifier.weight(1f).testTag("reader-bookmark")){Text(if(ref in bookmarks) if(am) "ዕልባት አስወግድ" else "Unbookmark" else if(am) "ዕልባት" else "Bookmark")}
+                    OutlinedButton(onClick={favorites=if(ref in favorites) favorites-ref else favorites+ref;persist("favorites",favorites)},modifier=Modifier.weight(1f).testTag("reader-favorite")){Text(if(ref in favorites) "♥" else "♡")}
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Button(onClick={share()},modifier=Modifier.weight(1f)){Text(if(am) "አጋራ" else "Share")}
-                    OutlinedButton(onClick={exportImage()},modifier=Modifier.weight(1f)){Text(if(am) "ምስል" else "Export image")}
+                    Button(onClick={share()},modifier=Modifier.weight(1f).testTag("reader-share")){Text(if(am) "አጋራ" else "Share")}
+                    OutlinedButton(onClick={exportImage()},modifier=Modifier.weight(1f).testTag("reader-export-image")){Text(if(am) "ምስል" else "Export image")}
                 }
                 Text(if(am) "የግል ማስታወሻ" else "Personal note",fontWeight=FontWeight.Bold)
-                OutlinedTextField(note,{note=it},Modifier.fillMaxWidth(),label={Text(if(am) "ማስታወሻዎን ያስገቡ" else "Write a note")},minLines=3)
-                Button(onClick={notes=notes+(ref to note);prefs.edit().putString("note:"+ref,note).apply();Toast.makeText(context,if(am) "ተቀምጧል" else "Note saved on this device",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth()){Text(if(am) "ማስታወሻ አስቀምጥ" else "Save note")}
+                OutlinedTextField(note,{note=it},Modifier.fillMaxWidth().testTag("reader-note"),label={Text(if(am) "ማስታወሻዎን ያስገቡ" else "Write a note")},minLines=3)
+                Button(onClick={notes=notes+(ref to note);prefs.edit().putString("note:"+ref,note).apply();Toast.makeText(context,if(am) "ተቀምጧል" else "Note saved on this device",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth().testTag("reader-save-note")){Text(if(am) "ማስታወሻ አስቀምጥ" else "Save note")}
             } }
         } else {
             val entries=when(tab) { "BOOKMARKS"->bookmarks; "FAVORITES"->favorites; else->notes.filterValues { it.isNotBlank() }.keys }.sorted()
