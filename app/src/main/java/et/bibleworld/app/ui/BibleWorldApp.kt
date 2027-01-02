@@ -1,6 +1,8 @@
 package et.bibleworld.app.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,14 +52,43 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import et.bibleworld.app.R
 import et.bibleworld.app.domain.AgeBand
 import et.bibleworld.app.domain.AppLanguage
 import et.bibleworld.app.domain.OnboardingState
-import et.bibleworld.app.ui.theme.ArnaGold
-import et.bibleworld.app.ui.theme.ArnaGreen
+import et.bibleworld.app.ui.theme.WorldGold
+import et.bibleworld.app.ui.theme.WorldTeal
 import kotlinx.coroutines.launch
 
 private enum class NavigationMode { BOTTOM_BAR, DRAWER, SIDEBAR }
+
+private enum class DrawerSection {
+    EXPLORE, SCRIPTURE, PLAY_LEARN, COMMUNITY, ACCOUNT;
+
+    fun label(am: Boolean): String = when (this) {
+        EXPLORE -> if (am) "አስስ" else "Explore"
+        SCRIPTURE -> if (am) "መጽሐፍ ቅዱስና ጥናት" else "Bible & Study"
+        PLAY_LEARN -> if (am) "ጨዋታና እድገት" else "Play & Progress"
+        COMMUNITY -> if (am) "ማኅበረሰብ" else "Community"
+        ACCOUNT -> if (am) "መለያና ድጋፍ" else "Account & Support"
+    }
+}
+
+private fun AppDestination.drawerSection(): DrawerSection = when (this) {
+    AppDestination.HOME, AppDestination.SEARCH, AppDestination.DISCOVER -> DrawerSection.EXPLORE
+    AppDestination.BIBLE, AppDestination.BOOKMARKS, AppDestination.READING_PLANS,
+    AppDestination.AUDIO_BIBLE, AppDestination.DAILY_VERSE, AppDestination.PRAYER,
+    AppDestination.DOWNLOADS -> DrawerSection.SCRIPTURE
+    AppDestination.PLAY, AppDestination.GAME_STUDIO, AppDestination.PROGRESS,
+    AppDestination.ACHIEVEMENTS, AppDestination.LEADERBOARD -> DrawerSection.PLAY_LEARN
+    AppDestination.GROUPS, AppDestination.FAMILY, AppDestination.FRIENDS,
+    AppDestination.CHURCH, AppDestination.CLASSROOM, AppDestination.EVENTS -> DrawerSection.COMMUNITY
+    AppDestination.PROFILE, AppDestination.SETTINGS, AppDestination.PRIVACY,
+    AppDestination.HELP, AppDestination.ABOUT -> DrawerSection.ACCOUNT
+    AppDestination.NOTIFICATIONS, AppDestination.MESSAGES,
+    AppDestination.NAVIGATION_SETTINGS -> DrawerSection.ACCOUNT
+}
 
 private enum class AppDestination(
     val icon: String,
@@ -84,9 +116,7 @@ private enum class AppDestination(
     CLASSROOM("▦"),
     DISCOVER("◇"),
     DOWNLOADS("⇩"),
-    BIBLE_STUDIO("✎"),
     GAME_STUDIO("⚑"),
-    MUSIC_STUDIO("♫"),
     EVENTS("◷"),
     SETTINGS("⚙", true),
     NAVIGATION_SETTINGS("☷", true),
@@ -118,9 +148,7 @@ private fun AppDestination.label(am: Boolean): String = when (this) {
     AppDestination.CLASSROOM -> if (am) "ክፍል" else "Classroom"
     AppDestination.DISCOVER -> if (am) "አስስ" else "Discover"
     AppDestination.DOWNLOADS -> if (am) "የወረዱ" else "Downloads"
-    AppDestination.BIBLE_STUDIO -> if (am) "መጽሐፍ ቅዱስ ስቱዲዮ" else "Bible Studio"
     AppDestination.GAME_STUDIO -> if (am) "ጨዋታ ስቱዲዮ" else "Game Studio"
-    AppDestination.MUSIC_STUDIO -> if (am) "ሙዚቃ ስቱዲዮ" else "Music Studio"
     AppDestination.EVENTS -> if (am) "ዝግጅቶች" else "Events"
     AppDestination.SETTINGS -> if (am) "ቅንብሮች" else "Settings"
     AppDestination.NAVIGATION_SETTINGS -> if (am) "የአሰሳ ቅንብሮች" else "Navigation settings"
@@ -224,8 +252,17 @@ private fun OnboardingScreen(
                     Text(if (am) "ለልጆች የሚሆን መለያ ከመፍጠር በፊት የወላጅ/አሳዳጊ ቁጥጥር ያስፈልጋል። ይህ የመጀመሪያ ማሳያ ብቻ ነው፤ ፈቃድ አይሰበስብም።"
                         else "A parent or guardian must supervise any child account setup. This is only an onboarding preview and does not collect consent.",
                         style = MaterialTheme.typography.bodyMedium)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = guardianAcknowledged, onCheckedChange = onGuardianAcknowledgedChange, modifier = Modifier.testTag("guardian-acknowledgement"))
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .toggleable(
+                                value = guardianAcknowledged,
+                                role = Role.Checkbox,
+                                onValueChange = onGuardianAcknowledgedChange
+                            )
+                            .testTag("guardian-acknowledgement"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(checked = guardianAcknowledged, onCheckedChange = null)
                         Text(if (am) "መመሪያውን ተረድቻለሁ" else "I understand this guidance")
                     }
                 }
@@ -256,8 +293,17 @@ private fun MainShell(
     val am = language == AppLanguage.AMHARIC
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var expandedDrawerSections by rememberSaveable {
+        mutableStateOf(setOf(DrawerSection.EXPLORE.name))
+    }
     val ordered = destinationOrder.mapNotNull { name -> AppDestination.entries.firstOrNull { it.name == name } }
     val visible = ordered.filter { it.name in visibleDestinations }
+    // Notifications and messages already have dedicated top-bar entry points;
+    // navigation settings is reachable from Profile and Settings. Keep those
+    // controls out of the general drawer to avoid duplicate destinations.
+    val drawerDestinations = ordered.filterNot {
+        it in setOf(AppDestination.NOTIFICATIONS, AppDestination.MESSAGES, AppDestination.NAVIGATION_SETTINGS)
+    }
     val bottomDestinations = visible.take(5)
     val contentScrollState = rememberScrollState()
     LaunchedEffect(selectedDestination) { contentScrollState.scrollTo(0) }
@@ -272,17 +318,52 @@ private fun MainShell(
                 }
                 Divider()
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)) {
-                    ordered.forEach { destination ->
-                        NavigationDrawerItem(
-                            label = { Text(destination.label(am)) },
-                            selected = selectedDestination == destination,
-                            onClick = {
-                                onDestinationSelected(destination)
-                                scope.launch { drawerState.close() }
-                            },
-                            icon = { Text(destination.icon) },
-                            modifier = Modifier.padding(vertical = 2.dp).testTag("drawer-${destination.name.lowercase()}")
-                        )
+                    DrawerSection.entries.forEach { section ->
+                        val sectionDestinations = drawerDestinations.filter { it.drawerSection() == section }
+                        if (sectionDestinations.isNotEmpty()) {
+                            val expanded = section.name in expandedDrawerSections
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        expandedDrawerSections = if (expanded) {
+                                            expandedDrawerSections - section.name
+                                        } else {
+                                            expandedDrawerSections + section.name
+                                        }
+                                    }
+                                    .testTag("drawer-section-${section.name.lowercase()}")
+                                    .padding(horizontal = 12.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    section.label(am),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    if (expanded) "⌃" else "⌄",
+                                    modifier = Modifier.testTag("drawer-section-chevron-${section.name.lowercase()}")
+                                )
+                            }
+                            if (expanded) {
+                                sectionDestinations.forEach { destination ->
+                                    NavigationDrawerItem(
+                                        label = { Text(destination.label(am)) },
+                                        selected = selectedDestination == destination,
+                                        onClick = {
+                                            onDestinationSelected(destination)
+                                            scope.launch { drawerState.close() }
+                                        },
+                                        icon = { Text(destination.icon) },
+                                        modifier = Modifier.padding(start = 8.dp, top = 1.dp, bottom = 1.dp)
+                                            .testTag("drawer-${destination.name.lowercase()}")
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -331,7 +412,7 @@ private fun MainShell(
             Row(Modifier.fillMaxSize().padding(padding)) {
                 if (navigationMode == NavigationMode.SIDEBAR) {
                     NavigationRail {
-                        visible.take(7).forEach { destination ->
+                        visible.filterNot { it in setOf(AppDestination.NOTIFICATIONS, AppDestination.MESSAGES, AppDestination.NAVIGATION_SETTINGS) }.take(7).forEach { destination ->
                             NavigationRailItem(
                                 selected = selectedDestination == destination,
                                 onClick = { onDestinationSelected(destination) },
@@ -347,6 +428,9 @@ private fun MainShell(
                 ) {
                     when (selectedDestination) {
                         AppDestination.HOME -> HomeContent(am, onDestinationSelected)
+                        AppDestination.BIBLE -> BibleReaderScreen(am, "READ")
+                        AppDestination.BOOKMARKS -> BibleReaderScreen(am, "BOOKMARKS")
+                        AppDestination.SEARCH -> BibleReaderScreen(am, "READ", true)
                         AppDestination.PROFILE -> ProfileContent(am, onDestinationSelected)
                         AppDestination.NOTIFICATIONS -> InboxContent(am, notifications = true)
                         AppDestination.MESSAGES -> InboxContent(am, notifications = false)
@@ -370,7 +454,7 @@ private fun MainShell(
 private fun HomeContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (am) "በየቀኑ ተማር፣ አስታውስ፣ አድግ" else "Learn, remember and grow",
+            Text(if (am) "በየቀኑ ተማር፣ አስታውስ፣ እደግ" else "Learn, remember and grow",
                 color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(if (am) "በቃሉ ውስጥ አዲስ ጉዞ ዛሬ ይጀምር።" else "Begin a new journey through the Bible today.", color = MaterialTheme.colorScheme.onPrimary)
         }
@@ -396,7 +480,7 @@ private fun HomeContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
 private fun ProfileContent(am: Boolean, onNavigate: (AppDestination) -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(62.dp).background(ArnaGreen, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(62.dp).background(WorldTeal, CircleShape), contentAlignment = Alignment.Center) {
                 Text("ዓ", color = androidx.compose.ui.graphics.Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.padding(start = 14.dp)) {
@@ -423,7 +507,7 @@ private fun InboxContent(am: Boolean, notifications: Boolean) {
     val title = if (notifications) { if (am) "የማሳወቂያ ማዕከል" else "Notification centre" } else { if (am) "የመልዕክት ማዕከል" else "Message centre" }
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (notifications) "♢" else "✉", fontSize = 34.sp, color = ArnaGreen)
+            Text(if (notifications) "♢" else "✉", fontSize = 34.sp, color = WorldTeal)
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(if (notifications) {
                 if (am) "አሁን ምንም ማሳወቂያ የለም። የንባብ እቅድ፣ የቤተሰብ ቡድን እና የመተግበሪያ ዝመናዎች ማሳወቂያ እዚህ ይታያሉ።"
@@ -432,7 +516,7 @@ private fun InboxContent(am: Boolean, notifications: Boolean) {
                 if (am) "የግል መልዕክት አገልግሎት ገና አልነቃም። በልጆች መለያ ላይ ያልተገደበ የግል ውይይት አይኖርም።"
                 else "Messaging is not active yet. Unrestricted direct messaging will not be available on child accounts."
             })
-            Text(if (am) "M1 • የመሠረት ገጽ" else "M1 • Foundation placeholder", color = ArnaGold, style = MaterialTheme.typography.labelMedium)
+            Text(if (am) "M1 • የመሠረት ገጽ" else "M1 • Foundation placeholder", color = WorldGold, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -491,7 +575,7 @@ private fun NavigationSettingsContent(
                 Column(Modifier.weight(1f).padding(start = 6.dp)) {
                     Text(destination.label(am), fontWeight = FontWeight.SemiBold)
                     Text(if (destination.available) { if (am) "ዝግጁ" else "Available" } else { if (am) "በልማት ላይ" else "Coming soon" },
-                        style = MaterialTheme.typography.labelSmall, color = if (destination.available) ArnaGreen else ArnaGold)
+                        style = MaterialTheme.typography.labelSmall, color = if (destination.available) WorldTeal else WorldGold)
                 }
                 Button(onClick = {
                     if (index > 0) {
@@ -525,7 +609,7 @@ private fun AboutContent(am: Boolean) {
 private fun MetricCard(value: String, label: String, modifier: Modifier = Modifier) {
     Card(modifier, shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.padding(16.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = ArnaGreen)
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = WorldTeal)
             Text(label, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -536,7 +620,7 @@ private fun ActionRow(icon: String, title: String, description: String, testTag:
     val rowModifier = Modifier.fillMaxWidth().then(if (testTag == null) Modifier else Modifier.testTag(testTag))
     Card(onClick = onClick, modifier = rowModifier, shape = RoundedCornerShape(16.dp)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, fontSize = 24.sp, color = ArnaGreen)
+            Text(icon, fontSize = 24.sp, color = WorldTeal)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, fontWeight = FontWeight.SemiBold)
                 Text(description, style = MaterialTheme.typography.bodySmall)
@@ -560,11 +644,11 @@ private fun QuickCard(icon: String, label: String, modifier: Modifier = Modifier
 private fun PlaceholderContent(title: String, description: String) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
         Column(Modifier.padding(20.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = ArnaGreen)
+            Text(title, fontWeight = FontWeight.Bold, color = WorldTeal)
             Spacer(Modifier.height(8.dp))
             Text(description)
             Spacer(Modifier.height(12.dp))
-            Text("M1 • Foundation", color = ArnaGold, style = MaterialTheme.typography.labelMedium)
+            Text("M1 • Foundation", color = WorldGold, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -572,9 +656,11 @@ private fun PlaceholderContent(title: String, description: String) {
 @Composable
 private fun BrandMark(compact: Boolean = false, am: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(if (compact) 38.dp else 48.dp).background(ArnaGreen, CircleShape), contentAlignment = Alignment.Center) {
-            Text("ዓ", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
-        }
+        Image(
+            painter = painterResource(id = R.drawable.ic_bible_world_mark),
+            contentDescription = if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
+            modifier = Modifier.size(if (compact) 38.dp else 48.dp).testTag("bible-world-logo")
+        )
         Column(Modifier.padding(start = 10.dp)) {
             Text(if (am) "የመጽሐፍ ቅዱስ ዓለም" else "Bible World",
                 modifier = if (compact) Modifier.testTag("app-brand-name") else Modifier,
